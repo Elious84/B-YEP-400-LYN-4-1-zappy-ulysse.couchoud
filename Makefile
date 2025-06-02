@@ -1,15 +1,15 @@
 CC = gcc
 CXX = g++
 
-CFLAGS = -Wall -Wextra -Werror -I./include/server -I./include/ai
+CFLAGS = -Wall -Wextra -Werror -I./server/inc -I./include/ai
 CXXFLAGS = -Wall -Wextra -Werror -I./include -I./include/gui -I/usr/include/SFML -std=c++17
 
-SERVER_SRCS = src/server/main.c \
-              src/server/server.c \
-              src/server/map.c \
-              src/server/player.c \
-              src/server/resource.c \
-              src/server/network.c
+SERVER_SRCS = server/src/main.c \
+              server/src/server.c \
+              server/src/map.c \
+              server/src/player.c \
+              server/src/resource.c \
+              server/src/network.c
 
 SERVER_OBJS = $(SERVER_SRCS:.c=.o)
 SERVER_DEPS = $(SERVER_SRCS:.c=.d)
