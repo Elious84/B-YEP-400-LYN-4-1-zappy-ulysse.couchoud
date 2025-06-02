@@ -1,0 +1,98 @@
+use tokio::net::TcpStream;
+use tokio::io::{AsyncWriteExt, AsyncBufReadExt, BufReader};
+use anyhow::Result;
+
+use crate::commands;
+use crate::vision::Vision;
+use crate::GameState;
+
+
+async fn get_resource(stream: &mut TcpStream, vision: &Vision, resource: &str) -> Result<()> {
+    if vision.tiles[0].contains(resource) {
+        commands::take(stream, resource).await?;
+    } else if vision.tiles[1].contains(resource) {
+        commands::forward(stream).await?;
+        commands::left(stream).await?;
+        commands::forward(stream).await?;
+        commands::take(stream, resource).await?;
+    } else if vision.tiles[2].contains(resource) {
+        commands::forward(stream).await?;
+        commands::take(stream, resource).await?;
+    } else if vision.tiles[3].contains(resource) {
+        commands::forward(stream).await?;
+        commands::right(stream).await?;
+        commands::forward(stream).await?;
+        commands::take(stream, resource).await?;
+    } else if vision.tiles[4].contains(resource) {
+        commands::forward(stream).await?;
+        commands::forward(stream).await?;
+        commands::left(stream).await?;
+        commands::forward(stream).await?;
+        commands::forward(stream).await?;
+        commands::take(stream, resource).await?;
+    } else if vision.tiles[5].contains(resource) {
+        commands::forward(stream).await?;
+        commands::forward(stream).await?;
+        commands::left(stream).await?;
+        commands::forward(stream).await?;
+        commands::take(stream, resource).await?;
+    } else if vision.tiles[6].contains(resource) {
+        commands::forward(stream).await?;
+        commands::forward(stream).await?;
+        commands::take(stream, resource).await?;
+    } else if vision.tiles[7].contains(resource) {
+        commands::forward(stream).await?;
+        commands::forward(stream).await?;
+        commands::right(stream).await?;
+        commands::forward(stream).await?;
+        commands::take(stream, resource).await?;
+    } else if vision.tiles[8].contains(resource) {
+        commands::forward(stream).await?;
+        commands::forward(stream).await?;
+        commands::right(stream).await?;
+        commands::forward(stream).await?;
+        commands::forward(stream).await?;
+        commands::take(stream, resource).await?;
+    }
+    Ok(())
+}
+
+pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState) -> Result<()> {
+    loop {
+        // Look around
+        let response = commands::look(stream).await?;
+        let vision = Vision::new(&response);
+
+        // Update inventory
+        let inventory_response = commands::inventory(stream).await?;
+        println!("Inventory: {}", inventory_response);
+        game_state.inventory = crate::inventory::Inventory::parse(&inventory_response)?;
+
+        // Check if we need food
+        if game_state.inventory.food < 15 && vision.tiles.iter().any(|tile| tile.contains("food")) {
+            get_resource(stream, &vision, "food").await?;
+        // Check if we can level up
+        } else if crate::incantation::can_level_up(stream, &game_state.inventory, game_state.level, 1).await? {
+            // Drop required stones for incantation
+            crate::incantation::drop_required_stones(stream, &game_state.inventory, game_state.level).await?;
+            // Start incantation
+            commands::incantation(stream).await?;
+        } else if game_state.inventory.linemate < 3 && vision.tiles.iter().any(|tile| tile.contains("linemate")){
+            get_resource(stream, &vision, "linemate").await?;
+        } else if game_state.inventory.deraumere < 3 && vision.tiles.iter().any(|tile| tile.contains("deraumere")){
+            get_resource(stream, &vision, "deraumere").await?;
+        } else if game_state.inventory.sibur < 3 && vision.tiles.iter().any(|tile| tile.contains("sibur")){
+            get_resource(stream, &vision, "sibur").await?;
+        } else if game_state.inventory.mendiane < 3 && vision.tiles.iter().any(|tile| tile.contains("mendiane")){
+            get_resource(stream, &vision, "mendiane").await?;
+        } else if game_state.inventory.phiras < 3 && vision.tiles.iter().any(|tile| tile.contains("phiras")){
+            get_resource(stream, &vision, "phiras").await?;
+        } else if game_state.inventory.thystame < 3 && vision.tiles.iter().any(|tile| tile.contains("thystame")){
+            get_resource(stream, &vision, "thystame").await?;
+		} else {
+            commands::forward(stream).await?;
+        }
+
+        // TODO: Add more game logic here
+    }
+}
