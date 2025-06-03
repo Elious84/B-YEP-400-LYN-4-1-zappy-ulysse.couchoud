@@ -15,7 +15,10 @@ SERVER_OBJS = $(SERVER_SRCS:.c=.o)
 SERVER_DEPS = $(SERVER_SRCS:.c=.d)
 
 GUI_SRCS = gui/src/main.cpp \
-		   gui/src/SDL.cpp 
+		   gui/src/SDL.cpp \
+		   gui/src/Map.cpp \
+		   gui/src/Infos.cpp \
+		   gui/src/Server.cpp 
 
 GUI_OBJS = $(GUI_SRCS:.cpp=.o)
 GUI_DEPS = $(GUI_SRCS:.cpp=.d)

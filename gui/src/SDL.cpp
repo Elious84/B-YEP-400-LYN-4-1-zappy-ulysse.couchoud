@@ -5,9 +5,9 @@
 ** SDL.cpp
 */
 
-#include "../inc/Classes.hpp"
+#include "../inc/Infos.hpp"
 
-gui::GUI::GUI()
+gui::Gui::Gui()
 {
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         std::cerr << "SDL_Init Error: " << SDL_GetError() << std::endl;
@@ -18,7 +18,7 @@ gui::GUI::GUI()
     _renderer = SDL_CreateRenderer(_window, -1, SDL_RENDERER_ACCELERATED);
 }
 
-gui::GUI::~GUI()
+gui::Gui::~Gui()
 {
     for (auto &[key, texture] : _assets) {
         if (texture)
@@ -32,7 +32,7 @@ gui::GUI::~GUI()
     SDL_Quit();
 }
 
-void gui::GUI::render()
+void gui::Gui::render()
 {
     if (!_window || !_renderer)
         return;

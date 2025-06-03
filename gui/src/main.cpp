@@ -5,14 +5,43 @@
 ** main.cpp
 */
 
-#include "../inc/Classes.hpp"
+#include "../inc/Infos.hpp"
 
-int main()
+int main(int ac, char **av)
 {
-    gui::GUI gui;
-
-    while (gui.isOpen() != true) {
-        gui.render();
+    if (ac != 5) {
+        std::cerr << "USAGE: " << av[0] << "\n\t--help  nbParams[0] isMandatory : 0\n\t-h <host> is the name of the host; localhost by default nbParams[1] isMandatory : 0\n\t-p <port> is the port number nbParams[1] isMandatory : 0" << std::endl;
+        return 84;
     }
+    std::string ip = av[2];
+    int port = std::stoi(av[4]);
+
+    if (port <= 0 || port > 65535) {
+        std::cerr << "Port must be between 1 and 65535." << std::endl;
+        return 84;
+    }
+    gui::Server client(ip, port);
+    // gui::Gui gui;
+
+    if (!client.connectToServer()) {
+        std::cerr << "Failed to connect to server." << std::endl;
+        return 84;
+    }
+    std::cout << "Connected to server at " << ip << ":" << port << std::endl;
+    std::cout << "Waiting for messages..." << std::endl;
+    while (true) {
+        if (client.hasMessage()) {
+            std::string msg = client.popMessage();
+            std::cout << "Message received: " << msg << std::endl;
+            if (msg == "WELCOME")
+                client.sendMessage("GRAPHIC\n");
+            std::cout << "Message sent: GRAPHIC" << std::endl;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+    std::cout << "Arrêt du client..." << std::endl;
+    // while (gui.isOpen() != true) {
+    //     gui.render();
+    // }
     return 0;
 }

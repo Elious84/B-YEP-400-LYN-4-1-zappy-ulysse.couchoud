@@ -36,3 +36,11 @@
 #include <SDL2/SDL_ttf.h>
 #include <iomanip>
 #include <random>
+#include <cstring>
+#include <unistd.h>
+#include <arpa/inet.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <queue>
+#include <mutex>
+#include <netdb.h>
