@@ -9,6 +9,7 @@ mod commands;
 mod inventory;
 mod incantation;
 mod fork;
+mod broadcast;
 
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None, disable_help_flag = true)]

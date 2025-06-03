@@ -1,7 +1,8 @@
 use tokio::net::TcpStream;
-use tokio::io::{AsyncWriteExt, AsyncBufReadExt, BufReader};
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use anyhow::Result;
 use crate::vision::Vision;
+use crate::broadcast;
 
 //
 // Commands to send to the server
@@ -9,10 +10,12 @@ use crate::vision::Vision;
 
 async fn wait_for_ok(stream: &mut TcpStream) -> Result<()> {
     let mut response = String::new();
-    let mut reader = BufReader::new(stream);
+    let mut reader = BufReader::new(&mut *stream);
     reader.read_line(&mut response).await?;
     if response.trim() != "ok" {
-        println!("Warning: Expected 'ok' but got: {}", response);
+        if broadcast::find_broadcast(stream, response.trim()) == false {
+            println!("Warning: Expected 'ok' or valid broadcast but got: {}", response.trim());
+        }
     }
     Ok(())
 }

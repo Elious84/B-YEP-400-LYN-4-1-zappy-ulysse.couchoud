@@ -13,7 +13,7 @@ fn count_players_in_tile(tile: &str) -> u32 {
 }
 
 async fn broadcast_level(stream: &mut TcpStream, level: u32) -> Result<()> {
-    commands::broadcast(stream, &format!("level {}", level)).await?;
+    commands::broadcast(stream, &format!("[BROADCAST]:level_{}", level)).await?;
     Ok(())
 }
 
@@ -94,7 +94,9 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: 
         // Check if we can level up
         } else if crate::incantation::can_level_up(stream, &game_state.inventory, game_state.level, players_in_tile).await? {
             // Broadcast our level to coordinate with other players
-            broadcast_level(stream, game_state.level).await?;
+            if game_state.level > 1{
+                broadcast_level(stream, game_state.level).await?;
+            }
             // Drop required stones for incantation
             crate::incantation::drop_required_stones(stream, &game_state.inventory, game_state.level).await?;
             // Start incantation
