@@ -53,3 +53,6 @@ cmake-build-*/
 *.swp
 *~
 *_elias
+
+# Rust build folder
+aiv2/target/
