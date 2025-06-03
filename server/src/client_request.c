@@ -5,7 +5,7 @@
 ** requet_client
 */
 
-#include "../../include/my_server.h"
+#include "../inc/my_server.h"
 #include <stdbool.h>
 #include <stdio.h>
 

@@ -5,7 +5,7 @@
 ** remove_client
 */
 
-#include "../../include/my_server.h"
+#include "../inc/my_server.h"
 
 void remove_client(server_t *server, int client_index)
 {

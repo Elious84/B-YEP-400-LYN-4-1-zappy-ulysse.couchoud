@@ -5,7 +5,7 @@
 ** new_connection
 */
 
-#include "../../include/my_server.h"
+#include "../inc/my_server.h"
 #include <stdbool.h>
 
 void create_map_default(server_t *server, client_t *client)

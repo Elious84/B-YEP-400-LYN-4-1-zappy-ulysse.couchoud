@@ -5,7 +5,7 @@
 ** create_server
 */
 
-#include "../../include/my_server.h"
+#include "../inc/my_server.h"
 
 int validate_map_path(const char *path)
 {

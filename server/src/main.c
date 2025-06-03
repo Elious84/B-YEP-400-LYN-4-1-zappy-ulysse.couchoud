@@ -20,7 +20,6 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-
 void loop_requet(server_t *server)
 {
     for (int i = 0; i < server->nb_clients; i++) {
@@ -58,17 +57,30 @@ int loop_main(int retval, server_t *server)
     return 0;
 }
 
+void print_usage(char **av) {
+    fprintf(stderr, "./zappy_server: invalid option -- '%s'\n", av[0]);
+    fprintf(stderr, "USAGE: ./zappy_server -p port -x width -y height -n name1 name2 ... -c clientsNb -f freq --auto-start on|off --display-eggs true|false\n");
+    fprintf(stderr, "        [-v | --verbose]--game_duration time\n");
+    fprintf(stderr, "        port            is the port number\n");
+    fprintf(stderr, "        width           is the width of the world\n");
+    fprintf(stderr, "        height          is the height of the world\n");
+    fprintf(stderr, "        nameX           is the name of the team X\n");
+    fprintf(stderr, "        clientsNb       is the number of authorized clients per team\n");
+    fprintf(stderr, "        freq            is the reciprocal of time unit for execution of actions\n");
+    fprintf(stderr, "        auto-start      does the greeting is send automaticly\n");
+    fprintf(stderr, "        display-eggs    eggs are visible and destructible\n");
+    fprintf(stderr, "        match_duration  is the duration of the match in seconds\n");
+}
+
 int parse_args(int ac, char **av, int *port, char **map, bool *debug_mode)
 {
     if (ac < 2) {
-        fprintf(stderr, "Usage: %s -p <port> [-m <map_file>] [-d]\n", av[0]);
+        print_usage(av);
         return EXIT_FAILURE;
     }
-
     *port = 0;
     *map = NULL;
     *debug_mode = false;
-
     for (int i = 1; i < ac; i++) {
         if (strcmp(av[i], "-p") == 0 && i + 1 < ac) {
             *port = atoi(av[i + 1]);
@@ -83,7 +95,6 @@ int parse_args(int ac, char **av, int *port, char **map, bool *debug_mode)
             return EXIT_FAILURE;
         }
     }
-
     if (*port <= 0) {
         fprintf(stderr, "Invalid port number\n");
         return EXIT_FAILURE;
@@ -103,9 +114,7 @@ int main(int ac, char **av)
     if (parse_args(ac, av, &port, &path_map, &debug_mode) == 84) {
         return 84;
     }
-
     server->mode_debug = debug_mode;
-    // Initialize server500
     retval = setup_server(server, port, path_map);
     if (retval != 0)
         return retval;
@@ -114,8 +123,6 @@ int main(int ac, char **av)
         return loop_main(retval, server);
 
     printf("%s", server->map_data);
-
-    // Cleanup
     close(server->socket_fd);
     free(server->root_dir);
     free(server->clients);

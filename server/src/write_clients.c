@@ -5,8 +5,7 @@
 ** write_clients
 */
 
-
-#include "../../include/my_server.h"
+#include "../inc/my_server.h"
 
 
 void write_clients(client_t *client, int code, char *message)
