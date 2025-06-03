@@ -14,7 +14,9 @@ SERVER_SRCS = server/src/main.c \
 SERVER_OBJS = $(SERVER_SRCS:.c=.o)
 SERVER_DEPS = $(SERVER_SRCS:.c=.d)
 
-GUI_SRCS = $(wildcard src/gui/*.cpp)
+GUI_SRCS = gui/src/main.cpp \
+		   gui/src/SDL.cpp 
+
 GUI_OBJS = $(GUI_SRCS:.cpp=.o)
 GUI_DEPS = $(GUI_SRCS:.cpp=.d)
 
@@ -37,7 +39,7 @@ zappy_server: $(SERVER_OBJS)
 
 # GUI compilation
 zappy_gui: $(GUI_OBJS)
-	$(CXX) $(CXXFLAGS) -o $@ $(GUI_OBJS) -lsfml-graphics -lsfml-window -lsfml-system -lsfml-network
+	$(CXX) $(CXXFLAGS) -o $@ $(GUI_OBJS) -lsfml-graphics -lsfml-window -lsfml-system -lsfml-network `sdl2-config --cflags --libs` -lSDL2_image -lSDL2_ttf
 
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
