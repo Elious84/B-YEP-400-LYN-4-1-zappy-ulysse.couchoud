@@ -8,6 +8,7 @@ mod vision;
 mod commands;
 mod inventory;
 mod incantation;
+mod fork;
 
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None, disable_help_flag = true)]
@@ -27,6 +28,10 @@ struct Args {
     /// Print help information
     #[arg(long)]
     help: bool,
+
+    /// Disable forking functionality
+    #[arg(long)]
+    nodup: bool,
 }
 
 #[derive(Debug)]
@@ -106,7 +111,7 @@ async fn main() -> Result<()> {
     let game_state = handshake(&mut stream, &args.name).await?;
     println!("Game state: {:?}", game_state);
 
-    mainloop::main_loop(&mut stream, game_state).await?;
+    mainloop::main_loop(&mut stream, game_state, &args).await?;
 
     Ok(())
 }

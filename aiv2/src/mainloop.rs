@@ -1,11 +1,21 @@
 use tokio::net::TcpStream;
-use tokio::io::{AsyncWriteExt, AsyncBufReadExt, BufReader};
 use anyhow::Result;
 
 use crate::commands;
 use crate::vision::Vision;
 use crate::GameState;
+use crate::Args;
 
+fn count_players_in_tile(tile: &str) -> u32 {
+    tile.split_whitespace()
+        .filter(|item| item.contains("player"))
+        .count() as u32
+}
+
+async fn broadcast_level(stream: &mut TcpStream, level: u32) -> Result<()> {
+    commands::broadcast(stream, &format!("level {}", level)).await?;
+    Ok(())
+}
 
 async fn get_resource(stream: &mut TcpStream, vision: &Vision, resource: &str) -> Result<()> {
     if vision.tiles[0].contains(resource) {
@@ -57,7 +67,14 @@ async fn get_resource(stream: &mut TcpStream, vision: &Vision, resource: &str) -
     Ok(())
 }
 
-pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState) -> Result<()> {
+pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: &Args) -> Result<()> {
+    // Fork and create a fork if nodup is not set
+    if !args.nodup {
+        for _ in 0..5 {
+            commands::fork(stream).await?;
+            crate::fork::create_fork(stream, args).await?;
+        }
+    }
     loop {
         // Look around
         let response = commands::look(stream).await?;
@@ -68,15 +85,22 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState) -> Res
         println!("Inventory: {}", inventory_response);
         game_state.inventory = crate::inventory::Inventory::parse(&inventory_response)?;
 
+        // Count players in current tile
+        let players_in_tile = count_players_in_tile(&vision.tiles[0]);
+
         // Check if we need food
         if game_state.inventory.food < 15 && vision.tiles.iter().any(|tile| tile.contains("food")) {
             get_resource(stream, &vision, "food").await?;
         // Check if we can level up
-        } else if crate::incantation::can_level_up(stream, &game_state.inventory, game_state.level, 1).await? {
+        } else if crate::incantation::can_level_up(stream, &game_state.inventory, game_state.level, players_in_tile).await? {
+            // Broadcast our level to coordinate with other players
+            broadcast_level(stream, game_state.level).await?;
             // Drop required stones for incantation
             crate::incantation::drop_required_stones(stream, &game_state.inventory, game_state.level).await?;
             // Start incantation
             commands::incantation(stream).await?;
+            // Update level after successful incantation
+            game_state.level += 1;
         } else if game_state.inventory.linemate < 3 && vision.tiles.iter().any(|tile| tile.contains("linemate")){
             get_resource(stream, &vision, "linemate").await?;
         } else if game_state.inventory.deraumere < 3 && vision.tiles.iter().any(|tile| tile.contains("deraumere")){
@@ -89,7 +113,7 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState) -> Res
             get_resource(stream, &vision, "phiras").await?;
         } else if game_state.inventory.thystame < 3 && vision.tiles.iter().any(|tile| tile.contains("thystame")){
             get_resource(stream, &vision, "thystame").await?;
-		} else {
+        } else {
             commands::forward(stream).await?;
         }
 

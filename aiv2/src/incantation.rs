@@ -41,23 +41,9 @@ pub fn get_requirements_for_level(level: u32) -> Option<LevelRequirement> {
     }
 }
 
-pub fn missing_players(level: u32, current_players: u32) -> bool {
-    if let Some(requirements) = get_requirements_for_level(level) {
-        current_players < requirements.players
-    } else {
-        false
-    }
-}
-
-pub fn should_fork(inventory: &Inventory, level: u32, current_players: u32) -> bool {
-    missing_players(level, current_players) && inventory.food >= 10
-}
-
-pub async fn can_level_up(stream: &mut TcpStream, inventory: &Inventory, level: u32, current_players: u32) -> Result<bool> {
+pub async fn can_level_up(_stream: &mut TcpStream, inventory: &Inventory, level: u32, current_players: u32) -> Result<bool> {
     if let Some(requirements) = get_requirements_for_level(level) {
         if current_players < requirements.players {
-            // Fork if we need more players
-            commands::fork(stream).await?;
             return Ok(false);
         }
         Ok(inventory.linemate >= requirements.linemate &&
@@ -71,32 +57,6 @@ pub async fn can_level_up(stream: &mut TcpStream, inventory: &Inventory, level: 
     }
 }
 
-pub fn get_missing_resources(inventory: &Inventory, level: u32) -> Vec<(&'static str, u32)> {
-    let mut missing = Vec::new();
-
-    if let Some(requirements) = get_requirements_for_level(level) {
-        if inventory.linemate < requirements.linemate {
-            missing.push(("linemate", requirements.linemate - inventory.linemate));
-        }
-        if inventory.deraumere < requirements.deraumere {
-            missing.push(("deraumere", requirements.deraumere - inventory.deraumere));
-        }
-        if inventory.sibur < requirements.sibur {
-            missing.push(("sibur", requirements.sibur - inventory.sibur));
-        }
-        if inventory.mendiane < requirements.mendiane {
-            missing.push(("mendiane", requirements.mendiane - inventory.mendiane));
-        }
-        if inventory.phiras < requirements.phiras {
-            missing.push(("phiras", requirements.phiras - inventory.phiras));
-        }
-        if inventory.thystame < requirements.thystame {
-            missing.push(("thystame", requirements.thystame - inventory.thystame));
-        }
-    }
-
-    missing
-}
 
 pub async fn drop_required_stones(stream: &mut TcpStream, inventory: &Inventory, level: u32) -> Result<()> {
     if let Some(requirements) = get_requirements_for_level(level) {
