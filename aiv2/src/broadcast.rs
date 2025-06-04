@@ -1,14 +1,14 @@
 use tokio::net::TcpStream;
 use anyhow::Result;
+use regex::Regex;
 
 pub fn find_broadcast(stream: &mut TcpStream, message: &str) -> bool {
-    match message {
-        "[BROADCAST]:level_1" => println!("[BROADCAST] LEVEL 1 PLAYER"),
-        "[BROADCAST]:level_2" => println!("[BROADCAST] LEVEL 2 PLAYER"),
-        "[BROADCAST]:level_3" => println!("[BROADCAST] LEVEL 3 PLAYER"),
-        _ => return false,
+    let re = regex::Regex::new(r"message \d+, \[BROADCAST\]:.*").unwrap();
+    if re.is_match(message) {
+        println!("[BROADCAST] Received broadcast message: {}", message);
+        return true;
     }
-    return true;
+    return false;
 }
 
 // // 2. Vérifie si une ligne est un broadcast, l'extrait et le traite

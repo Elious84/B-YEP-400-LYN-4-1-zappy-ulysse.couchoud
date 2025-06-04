@@ -45,8 +45,14 @@ pub async fn look(stream: &mut TcpStream) -> Result<String> {
     let mut response = String::new();
     let mut reader = BufReader::new(stream);
     reader.read_line(&mut response).await?;
-    println!("Called Look, server responded with: {}", response);
+    // println!("Called Look, server responded with: {}", response);
 
+    while !response.trim().starts_with("[") {
+        broadcast::find_broadcast(reader.get_mut(), response.trim());
+        let mut next_response = String::new();
+        reader.read_line(&mut next_response).await?;
+        response = next_response;
+    }
     // Parse the response into a Vision struct
     let vision = Vision::new(&response);
     for (i, tile) in vision.tiles.iter().enumerate() {
