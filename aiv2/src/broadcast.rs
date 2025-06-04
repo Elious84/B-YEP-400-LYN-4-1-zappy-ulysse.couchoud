@@ -36,11 +36,11 @@ pub fn find_broadcast(stream: &mut TcpStream, message: &str) -> bool {
 //     loop {
 //         let mut line_buffer = String::new();
 //         let bytes_read = reader.read_line(&mut line_buffer).await?;
-        
+
 //         if bytes_read == 0 {
 //             return Err(anyhow::anyhow!("Connexion fermée par le serveur ou EOF atteint en lisant une ligne."));
 //         }
-        
+
 //         let trimmed_line = line_buffer.trim();
 
 //         // Passe reader.get_mut() pour obtenir &mut TcpStream si process_broadcast_payload
@@ -49,7 +49,7 @@ pub fn find_broadcast(stream: &mut TcpStream, message: &str) -> bool {
 //             // C'était un broadcast, il a été traité.
 //             // Bouclez à nouveau pour lire la *vraie* réponse à la commande envoyée.
 //             println!("[Info] Broadcast consommé, lecture de la prochaine ligne pour la réponse à la commande.");
-//             continue; 
+//             continue;
 //         } else {
 //             // Ce n'était pas un broadcast, c'est donc la réponse à notre commande.
 //             return Ok(trimmed_line.to_string());

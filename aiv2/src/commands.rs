@@ -104,7 +104,7 @@ pub async fn set(stream: &mut TcpStream, object: &str) -> Result<()> {
 
 pub async fn incantation(stream: &mut TcpStream) -> Result<()> {
     let mut response = String::new();
-    let mut reader = BufReader::new(stream);
+    let mut reader = BufReader::new(&mut *stream);
 
     // Send incantation command
     reader.get_mut().write_all(b"Incantation\n").await?;
@@ -112,14 +112,18 @@ pub async fn incantation(stream: &mut TcpStream) -> Result<()> {
     // Read first response ("elevation underway")
     reader.read_line(&mut response).await?;
     if response.trim() != "Elevation underway" {
-        return Err(anyhow::anyhow!("Incantation failed to start. Received: {}", response.trim()));
+        if broadcast::find_broadcast(reader.get_mut(), response.trim()) == false {
+            return Err(anyhow::anyhow!("Incantation failed to start. Received: {}", response.trim()));
+        }
     }
 
     // Read second response ("Current level: x")
     response.clear();
     reader.read_line(&mut response).await?;
     if !response.trim().starts_with("Current level: ") {
-        return Err(anyhow::anyhow!("Incantation failed to complete. Received: {}", response.trim()));
+        if broadcast::find_broadcast(reader.get_mut(), response.trim()) == false {
+            return Err(anyhow::anyhow!("Incantation failed to start. Received: {}", response.trim()));
+        }
     }
 
     Ok(())
