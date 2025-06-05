@@ -27,23 +27,28 @@ int main(int ac, char **av)
         std::cerr << "Failed to connect to server." << std::endl;
         return 84;
     }
-    std::cout << "Connected to server at " << ip << ":" << port << std::endl;
-    std::cout << "Waiting for messages..." << std::endl;
-    while (true) {
+    int noMessageCount = 0;
+    const int maxNoMessageLoops = 30; // 30 * 100ms = 3 secondes
+
+    while (client._graphicsend != 2) {
         if (client.hasMessage()) {
             std::string msg = client.popMessage();
-
-            if (client._graphicsend != 1 && msg == "WELCOME\n") {
+            if (msg == "WELCOME\n") {
                 client.sendMessage("GRAPHIC\n");
                 client._graphicsend = 1;
-            } else {
-                std::cout << "message received: " << std::endl;
-                std::cout << msg;
             }
+            noMessageCount = 0;
+        } else {
+            noMessageCount++;
+        }
+        if (noMessageCount > maxNoMessageLoops) {
+            std::cout << "Aucun message reçu depuis 3 secondes. Arrêt du programme." << std::endl;
+            client._graphicsend = 2;
+            break;
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
-    std::cout << "Arrêt du client..." << std::endl;
+    client.affichequeue();
     // while (gui.isOpen() != true) {
     //     gui.render();
     // }

@@ -41,6 +41,16 @@ namespace gui
         void appendToMap(const std::string& msg) {
             _map += msg; // ici, msg est toujours bien formée
         };
+        void affichequeue(){
+            std::lock_guard<std::mutex> lock(_mutex);
+            while (!_messages.empty()) {
+                std::cout << "Message in queue: " << popMessage() << std::endl;
+            }
+        };
+        int nombreOfMessages() {
+            std::lock_guard<std::mutex> lock(_mutex);
+            return _messages.size();
+        };
     private:
         std::string _ip;
         int _port;
