@@ -135,18 +135,3 @@ pub async fn incantation(stream: &mut TcpStream, game_state: &GameState) -> Resu
 
     Ok(())
 }
-
-// pub async fn go_towards(stream: &mut TcpStream, dir: u8) -> Result<()> {
-//     match dir {
-//         1 => forward(stream).await?,
-//         2 => { right(stream).await?; forward(stream).await?; },
-//         3 => { right(stream).await?; right(stream).await?; forward(stream).await?; },
-//         4 => { right(stream).await?; right(stream).await?; right(stream).await?; forward(stream).await?; },
-//         5 => { left(stream).await?; left(stream).await?; forward(stream).await?; },
-//         6 => { left(stream).await?; left(stream).await?; left(stream).await?; forward(stream).await?; },
-//         7 => { left(stream).await?; forward(stream).await?; },
-//         8 => { left(stream).await?; left(stream).await?; forward(stream).await?; },
-//         _ => println!("Invalid direction {}", dir),
-//     }
-//     Ok(())
-// }

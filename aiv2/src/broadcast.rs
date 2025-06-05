@@ -1,10 +1,25 @@
+use std::u32;
+
 use tokio::net::TcpStream;
 use anyhow::Result;
 use regex::Regex;
-use crate::GameState;
 
-pub fn go_to_broadcast() {
-    
+use crate::GameState;
+use crate::commands;
+
+pub async fn go_to_broadcast(stream: &mut TcpStream, direction: u8, game_state: &GameState) -> Result<()>{
+    match direction {
+        1 => commands::forward(stream, &game_state).await?,
+        2 => { commands::right(stream, &game_state).await?; commands::forward(stream, &game_state).await?; },
+        3 => { commands::right(stream, &game_state).await?; commands::right(stream, &game_state).await?; commands::forward(stream, &game_state).await?; },
+        4 => { commands::right(stream, &game_state).await?; commands::right(stream, &game_state).await?; commands::right(stream, &game_state).await?; commands::forward(stream, &game_state).await?; },
+        5 => { commands::left(stream, &game_state).await?; commands::left(stream, &game_state).await?; commands::forward(stream, &game_state).await?; },
+        6 => { commands::left(stream, &game_state).await?; commands::left(stream, &game_state).await?; commands::left(stream, &game_state).await?; commands::forward(stream, &game_state).await?; },
+        7 => { commands::left(stream, &game_state).await?; commands::forward(stream, &game_state).await?; },
+        8 => { commands::left(stream, &game_state).await?; commands::left(stream, &game_state).await?; commands::forward(stream, &game_state).await?; },
+        _ => println!("Invalid direction {}", direction),
+    }
+    Ok(())
 }
 
 pub fn find_broadcast(stream: &mut TcpStream, message: &str, game_state: &GameState) -> bool {
@@ -20,7 +35,7 @@ pub fn find_broadcast(stream: &mut TcpStream, message: &str, game_state: &GameSt
             "level_2" => {
                 if game_state.level == 2 {
                     println!("A player can go to level 3, and I'm level {}", game_state.level);
-                    go_to_broadcast();
+                    go_to_broadcast(stream, direction as u8, game_state);
                 }
             },
             "level_3" => println!("A player can go to level 4"),
