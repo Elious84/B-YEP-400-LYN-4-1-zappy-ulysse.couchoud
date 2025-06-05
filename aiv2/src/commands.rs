@@ -3,42 +3,43 @@ use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use anyhow::Result;
 use crate::vision::Vision;
 use crate::broadcast;
+use crate::GameState;
 
 //
 // Commands to send to the server
 //
 
-async fn wait_for_ok(stream: &mut TcpStream) -> Result<()> {
+async fn wait_for_ok(stream: &mut TcpStream, game_state: &GameState) -> Result<()> {
     let mut response = String::new();
     let mut reader = BufReader::new(&mut *stream);
     reader.read_line(&mut response).await?;
     if response.trim() != "ok" {
-        if broadcast::find_broadcast(stream, response.trim()) == false {
+        if broadcast::find_broadcast(stream, response.trim(), &game_state) == false {
             println!("Warning: Expected 'ok' or valid broadcast but got: {}", response.trim());
         }
     }
     Ok(())
 }
 
-pub async fn forward(stream: &mut TcpStream) -> Result<()> {
+pub async fn forward(stream: &mut TcpStream, game_state: &GameState) -> Result<()> {
     stream.write_all(b"Forward\n").await?;
-    wait_for_ok(stream).await?;
+    wait_for_ok(stream, &game_state).await?;
     Ok(())
 }
 
-pub async fn right(stream: &mut TcpStream) -> Result<()> {
+pub async fn right(stream: &mut TcpStream, game_state: &GameState) -> Result<()> {
     stream.write_all(b"Right\n").await?;
-    wait_for_ok(stream).await?;
+    wait_for_ok(stream, &game_state).await?;
     Ok(())
 }
 
-pub async fn left(stream: &mut TcpStream) -> Result<()> {
+pub async fn left(stream: &mut TcpStream, game_state: &GameState) -> Result<()> {
     stream.write_all(b"Left\n").await?;
-    wait_for_ok(stream).await?;
+    wait_for_ok(stream, &game_state).await?;
     Ok(())
 }
 
-pub async fn look(stream: &mut TcpStream) -> Result<String> {
+pub async fn look(stream: &mut TcpStream, game_state: &GameState) -> Result<String> {
     stream.write_all(b"Look\n").await?;
 
     // Read response from server
@@ -48,7 +49,7 @@ pub async fn look(stream: &mut TcpStream) -> Result<String> {
     // println!("Called Look, server responded with: {}", response);
 
     while !response.trim().starts_with("[") {
-        broadcast::find_broadcast(reader.get_mut(), response.trim());
+        broadcast::find_broadcast(reader.get_mut(), response.trim(), &game_state);
         let mut next_response = String::new();
         reader.read_line(&mut next_response).await?;
         response = next_response;
@@ -62,7 +63,7 @@ pub async fn look(stream: &mut TcpStream) -> Result<String> {
     Ok(response.trim().to_string())
 }
 
-pub async fn inventory(stream: &mut TcpStream) -> Result<String> {
+pub async fn inventory(stream: &mut TcpStream, game_state: &GameState) -> Result<String> {
     stream.write_all(b"Inventory\n").await?;
     let mut response = String::new();
     let mut reader = BufReader::new(stream);
@@ -70,13 +71,13 @@ pub async fn inventory(stream: &mut TcpStream) -> Result<String> {
     Ok(response.trim().to_string())
 }
 
-pub async fn broadcast(stream: &mut TcpStream, message: &str) -> Result<()> {
+pub async fn broadcast(stream: &mut TcpStream, message: &str, game_state: &GameState) -> Result<()> {
     stream.write_all(format!("Broadcast {}\n", message).as_bytes()).await?;
-    wait_for_ok(stream).await?;
+    wait_for_ok(stream, &game_state).await?;
     Ok(())
 }
 
-pub async fn connect_nbr(stream: &mut TcpStream) -> Result<String> {
+pub async fn connect_nbr(stream: &mut TcpStream, game_state: &GameState) -> Result<String> {
     stream.write_all(b"Connect_nbr\n").await?;
     let mut response = String::new();
     let mut reader = BufReader::new(stream);
@@ -84,31 +85,31 @@ pub async fn connect_nbr(stream: &mut TcpStream) -> Result<String> {
     Ok(response.trim().to_string())
 }
 
-pub async fn fork(stream: &mut TcpStream) -> Result<()> {
+pub async fn fork(stream: &mut TcpStream, game_state: &GameState) -> Result<()> {
     stream.write_all(b"Fork\n").await?;
-    wait_for_ok(stream).await?;
+    wait_for_ok(stream, &game_state).await?;
     Ok(())
 }
 
-pub async fn eject(stream: &mut TcpStream) -> Result<()> {
+pub async fn eject(stream: &mut TcpStream, game_state: &GameState) -> Result<()> {
     stream.write_all(b"Eject\n").await?;
-    wait_for_ok(stream).await?;
+    wait_for_ok(stream, &game_state).await?;
     Ok(())
 }
 
-pub async fn take(stream: &mut TcpStream, object: &str) -> Result<()> {
+pub async fn take(stream: &mut TcpStream, object: &str, game_state: &GameState) -> Result<()> {
     stream.write_all(format!("Take {}\n", object).as_bytes()).await?;
-    wait_for_ok(stream).await?;
+    wait_for_ok(stream, &game_state).await?;
     Ok(())
 }
 
-pub async fn set(stream: &mut TcpStream, object: &str) -> Result<()> {
+pub async fn set(stream: &mut TcpStream, object: &str, game_state: &GameState) -> Result<()> {
     stream.write_all(format!("Set {}\n", object).as_bytes()).await?;
-    wait_for_ok(stream).await?;
+    wait_for_ok(stream, &game_state).await?;
     Ok(())
 }
 
-pub async fn incantation(stream: &mut TcpStream) -> Result<()> {
+pub async fn incantation(stream: &mut TcpStream, game_state: &GameState) -> Result<()> {
     let mut response = String::new();
     let mut reader = BufReader::new(&mut *stream);
 
@@ -118,7 +119,7 @@ pub async fn incantation(stream: &mut TcpStream) -> Result<()> {
     // Read first response ("elevation underway")
     reader.read_line(&mut response).await?;
     if response.trim() != "Elevation underway" {
-        if broadcast::find_broadcast(reader.get_mut(), response.trim()) == false {
+        if broadcast::find_broadcast(reader.get_mut(), response.trim(), &game_state) == false {
             return Err(anyhow::anyhow!("Incantation failed to start. Received: {}", response.trim()));
         }
     }
@@ -127,10 +128,25 @@ pub async fn incantation(stream: &mut TcpStream) -> Result<()> {
     response.clear();
     reader.read_line(&mut response).await?;
     if !response.trim().starts_with("Current level: ") {
-        if broadcast::find_broadcast(reader.get_mut(), response.trim()) == false {
+        if broadcast::find_broadcast(reader.get_mut(), response.trim(), &game_state) == false {
             return Err(anyhow::anyhow!("Incantation failed to start. Received: {}", response.trim()));
         }
     }
 
     Ok(())
 }
+
+// pub async fn go_towards(stream: &mut TcpStream, dir: u8) -> Result<()> {
+//     match dir {
+//         1 => forward(stream).await?,
+//         2 => { right(stream).await?; forward(stream).await?; },
+//         3 => { right(stream).await?; right(stream).await?; forward(stream).await?; },
+//         4 => { right(stream).await?; right(stream).await?; right(stream).await?; forward(stream).await?; },
+//         5 => { left(stream).await?; left(stream).await?; forward(stream).await?; },
+//         6 => { left(stream).await?; left(stream).await?; left(stream).await?; forward(stream).await?; },
+//         7 => { left(stream).await?; forward(stream).await?; },
+//         8 => { left(stream).await?; left(stream).await?; forward(stream).await?; },
+//         _ => println!("Invalid direction {}", dir),
+//     }
+//     Ok(())
+// }
