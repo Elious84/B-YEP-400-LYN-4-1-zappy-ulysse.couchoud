@@ -32,10 +32,14 @@ int main(int ac, char **av)
     while (true) {
         if (client.hasMessage()) {
             std::string msg = client.popMessage();
-            std::cout << "Message received: " << msg << std::endl;
-            if (msg == "WELCOME")
+
+            if (client._graphicsend != 1 && msg == "WELCOME\n") {
                 client.sendMessage("GRAPHIC\n");
-            std::cout << "Message sent: GRAPHIC" << std::endl;
+                client._graphicsend = 1;
+            } else {
+                std::cout << "message received: " << std::endl;
+                std::cout << msg;
+            }
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }

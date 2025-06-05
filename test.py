@@ -17,7 +17,7 @@ def handle_client(client_socket, server_host, server_port):
     threading.Thread(target=forward, args=(server_socket, client_socket, "Serveur → Client")).start()
 
 proxy = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-proxy.bind(("localhost", 2020))  # port sur lequel la GUI se connectera
+proxy.bind(("localhost", 2021))  # port sur lequel la GUI se connectera
 proxy.listen(5)
 
 print("Proxy TCP en attente...")

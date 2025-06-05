@@ -36,6 +36,11 @@ namespace gui
         std::string popMessage();
         void listenForMessages();
         bool sendMessage(const std::string& msg);
+        int _graphicsend;
+        std::string _map;
+        void appendToMap(const std::string& msg) {
+            _map += msg; // ici, msg est toujours bien formée
+        };
     private:
         std::string _ip;
         int _port;
