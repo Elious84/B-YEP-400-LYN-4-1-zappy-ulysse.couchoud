@@ -71,7 +71,7 @@ std::string gui::Server::popMessage()
 
 void gui::Server::listenForMessages()
 {
-    char buffer[1024];
+    char buffer[4096];
     while (!_stopThread) {
         std::memset(buffer, 0, sizeof(buffer));
         int len = recv(_serverSocket, buffer, sizeof(buffer) - 1, 0);
@@ -101,4 +101,15 @@ bool gui::Server::sendMessage(const std::string& msg)
     }
 
     return true;
+}
+
+std::vector<std::string> gui::Server::popAllMessages()
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    std::vector<std::string> all;
+    while (!_messages.empty()) {
+        all.push_back(_messages.front());
+        _messages.pop();
+    }
+    return all;
 }

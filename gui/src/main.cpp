@@ -27,28 +27,31 @@ int main(int ac, char **av)
         std::cerr << "Failed to connect to server." << std::endl;
         return 84;
     }
-    int noMessageCount = 0;
-    const int maxNoMessageLoops = 30; // 30 * 100ms = 3 secondes
-
+    
+    client._graphicsend = 1;
     while (client._graphicsend != 2) {
         if (client.hasMessage()) {
             std::string msg = client.popMessage();
             if (msg == "WELCOME\n") {
                 client.sendMessage("GRAPHIC\n");
-                client._graphicsend = 1;
+                client._graphicsend = 2;
             }
-            noMessageCount = 0;
-        } else {
-            noMessageCount++;
-        }
-        if (noMessageCount > maxNoMessageLoops) {
-            std::cout << "Aucun message reçu depuis 3 secondes. Arrêt du programme." << std::endl;
-            client._graphicsend = 2;
-            break;
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
-    client.affichequeue();
+    auto messages = client.popAllMessages();
+    for (const auto &message : messages) {
+        std::string line;
+        std::istringstream stream(message);
+        while (std::getline(stream, line)) {
+            if (!line.empty())
+                client._messageQueue.push(line);
+        }
+    }
+    gui::Game game(client._messageQueue);
+
+    game.traiteMessage();
+    game.afficheMap();
     // while (gui.isOpen() != true) {
     //     gui.render();
     // }

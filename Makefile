@@ -18,7 +18,8 @@ GUI_SRCS = gui/src/main.cpp \
 		   gui/src/SDL.cpp \
 		   gui/src/Map.cpp \
 		   gui/src/Infos.cpp \
-		   gui/src/Server.cpp 
+		   gui/src/Server.cpp  \
+		   gui/src/Game.cpp 
 
 GUI_OBJS = $(GUI_SRCS:.cpp=.o)
 GUI_DEPS = $(GUI_SRCS:.cpp=.d)

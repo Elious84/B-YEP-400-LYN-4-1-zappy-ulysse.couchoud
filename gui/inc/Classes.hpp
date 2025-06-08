@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "Includes.hpp"
+#include "Game.hpp"
 
 namespace gui
 {
@@ -38,13 +38,12 @@ namespace gui
         bool sendMessage(const std::string& msg);
         int _graphicsend;
         std::string _map;
-        void appendToMap(const std::string& msg) {
-            _map += msg; // ici, msg est toujours bien formée
-        };
+        std::vector<std::string> popAllMessages();
+        std::queue<std::string> _messageQueue;
         void affichequeue(){
-            std::lock_guard<std::mutex> lock(_mutex);
-            while (!_messages.empty()) {
-                std::cout << "Message in queue: " << popMessage() << std::endl;
+            while (!_messageQueue.empty()) {
+                std::cout << "Message in queue: " << _messageQueue.front() << std::endl;
+                _messageQueue.pop();
             }
         };
         int nombreOfMessages() {
