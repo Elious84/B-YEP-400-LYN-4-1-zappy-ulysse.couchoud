@@ -6,127 +6,166 @@
 */
 
 #include "../inc/my_server.h"
-#include <arpa/inet.h>
-#include <errno.h>
-#include <netinet/in.h>
-#include <poll.h>
-#include <signal.h>
-#include <stdbool.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <sys/socket.h>
-#include <sys/stat.h>
-#include <sys/types.h>
-#include <unistd.h>
 
-void loop_requet(server_t *server)
+void print_usage(void)
 {
-    for (int i = 0; i < server->nb_clients; i++) {
-        if (server->fds[i + 1].revents & POLLIN)
-            client_request(server, i);
-    }
+    printf(
+        "USAGE: ./zappy_server -p port -x width -y height -n name1 name2 ... -c clientsNb -f freq\n");
+    printf("    port        port number\n");
+    printf("    width       width of the world\n");
+    printf("    height      height of the world\n");
+    printf("    nameX       name of the team X\n");
+    printf("    clientsNb   number of authorized clients per team\n");
+    printf(
+        "    freq        reciprocal of time unit for execution of actions\n");
 }
 
-int loop_main_container(int *retval, server_t *server)
+int parse_teams(char **av, int start, int end, char ***team_names,
+    int *nb_teams)
 {
-    *retval = poll(server->fds, server->nb_clients + 1, -1);
-    if (*retval < 0) {
-        if (errno == EINTR)
-            return 1;
-        fprintf(stderr, "Error: Poll failed\n");
-        return -1;
+    *nb_teams = end - start;
+    if (*nb_teams <= 0 || *nb_teams > MAX_TEAMS) {
+        fprintf(stderr, "Error: Invalid number of teams\n");
+        return 84;
     }
+    *team_names = malloc(sizeof(char *) * (*nb_teams + 1));
+    if (!*team_names) {
+        perror("malloc");
+        return 84;
+    }
+    for (int i = 0; i < *nb_teams; i++) {
+        (*team_names)[i] = strdup(av[start + i]);
+        if (!(*team_names)[i]) {
+            for (int j = 0; j < i; j++)
+                free((*team_names)[j]);
+            free(*team_names);
+            return 84;
+        }
+    }
+    (*team_names)[*nb_teams] = NULL;
+
     return 0;
 }
 
-int loop_main(int retval, server_t *server)
-{
-    int status;
-
-    signal(SIGCHLD, SIG_IGN);
-    printf("Server running, waiting for connections...\n");
-    while (1) {
-        status = loop_main_container(&retval, server);
-        if (status == -1)
-            break;
-        if (server->fds[0].revents & POLLIN)
-            new_connection_client(server);
-        loop_requet(server);
-    }
-    return 0;
-}
-
-void print_usage(char **av) {
-    fprintf(stderr, "./zappy_server: invalid option -- '%s'\n", av[0]);
-    fprintf(stderr, "USAGE: ./zappy_server -p port -x width -y height -n name1 name2 ... -c clientsNb -f freq --auto-start on|off --display-eggs true|false\n");
-    fprintf(stderr, "        [-v | --verbose]--game_duration time\n");
-    fprintf(stderr, "        port            is the port number\n");
-    fprintf(stderr, "        width           is the width of the world\n");
-    fprintf(stderr, "        height          is the height of the world\n");
-    fprintf(stderr, "        nameX           is the name of the team X\n");
-    fprintf(stderr, "        clientsNb       is the number of authorized clients per team\n");
-    fprintf(stderr, "        freq            is the reciprocal of time unit for execution of actions\n");
-    fprintf(stderr, "        auto-start      does the greeting is send automaticly\n");
-    fprintf(stderr, "        display-eggs    eggs are visible and destructible\n");
-    fprintf(stderr, "        match_duration  is the duration of the match in seconds\n");
-}
-
-int parse_args(int ac, char **av, int *port, char **map, bool *debug_mode)
+int parse_args(int ac, char **av, int *port, int *width, int *height,
+    char ***team_names, int *nb_teams, int *clients_per_team, int *freq)
 {
     if (ac < 2) {
-        print_usage(av);
-        return EXIT_FAILURE;
+        print_usage();
+        return 84;
     }
+
     *port = 0;
-    *map = NULL;
-    *debug_mode = false;
+    *width = 0;
+    *height = 0;
+    *team_names = NULL;
+    *nb_teams = 0;
+    *clients_per_team = 0;
+    *freq = 100;
+
     for (int i = 1; i < ac; i++) {
         if (strcmp(av[i], "-p") == 0 && i + 1 < ac) {
             *port = atoi(av[i + 1]);
             i++;
-        } else if (strcmp(av[i], "-m") == 0 && i + 1 < ac) {
-            *map = av[i + 1];
+        } else if (strcmp(av[i], "-x") == 0 && i + 1 < ac) {
+            *width = atoi(av[i + 1]);
             i++;
-        } else if (strcmp(av[i], "-d") == 0) {
-            *debug_mode = true;
+        } else if (strcmp(av[i], "-y") == 0 && i + 1 < ac) {
+            *height = atoi(av[i + 1]);
+            i++;
+        } else if (strcmp(av[i], "-n") == 0) {
+            int start = i + 1;
+            while (i + 1 < ac && av[i + 1][0] != '-')
+                i++;
+            if (parse_teams(av, start, i + 1, team_names, nb_teams) != 0)
+                return 84;
+        } else if (strcmp(av[i], "-c") == 0 && i + 1 < ac) {
+            *clients_per_team = atoi(av[i + 1]);
+            i++;
+        } else if (strcmp(av[i], "-f") == 0 && i + 1 < ac) {
+            *freq = atoi(av[i + 1]);
+            i++;
+        } else if (strcmp(av[i], "help") == 0) {
+            print_usage();
+            return 0;
         } else {
-            fprintf(stderr, "Unknown option: %s\n", av[i]);
-            return EXIT_FAILURE;
+            fprintf(stderr, "Error: Unknown option %s\n", av[i]);
+            print_usage();
+            return 84;
         }
     }
-    if (*port <= 0) {
-        fprintf(stderr, "Invalid port number\n");
-        return EXIT_FAILURE;
+
+    if (*port <= 0 || *port > 65535) {
+        fprintf(stderr, "Error: Invalid port number\n");
+        return 84;
+    }
+    if (*width <= 0 || *height <= 0) {
+        fprintf(stderr, "Error: Invalid world dimensions\n");
+        return 84;
+    }
+    if (*nb_teams <= 0) {
+        fprintf(stderr, "Error: At least one team is required\n");
+        return 84;
+    }
+    if (*clients_per_team <= 0) {
+        fprintf(stderr, "Error: Invalid number of clients per team\n");
+        return 84;
+    }
+    if (*freq <= 0) {
+        fprintf(stderr, "Error: Invalid frequency\n");
+        return 84;
     }
 
-    return EXIT_SUCCESS;
+    return 0;
+}
+
+void cleanup_args(char **team_names, int nb_teams)
+{
+    if (team_names) {
+        for (int i = 0; i < nb_teams; i++) {
+            if (team_names[i])
+                free(team_names[i]);
+        }
+        free(team_names);
+    }
 }
 
 int main(int ac, char **av)
 {
-    server_t *server = malloc(sizeof(server_t));
-    int port;
-    char *path_map;
-    int retval;
-    bool debug_mode;
+    int port, width, height, nb_teams, clients_per_team, freq;
+    char **team_names;
+    server_t server;
+    int ret;
 
-    if (parse_args(ac, av, &port, &path_map, &debug_mode) == 84) {
-        return 84;
+    ret = parse_args(ac, av, &port, &width, &height, &team_names, &nb_teams,
+        &clients_per_team, &freq);
+
+    if (ret == 0) {
+        cleanup_args(team_names, nb_teams);
+        return 0;
     }
-    server->mode_debug = debug_mode;
-    retval = setup_server(server, port, path_map);
-    if (retval != 0)
-        return retval;
+    if (ret != 0) {
+        cleanup_args(team_names, nb_teams);
+        return ret;
+    }
 
-    if (loop_main(retval, server) != 0)
-        return loop_main(retval, server);
+    printf("Starting Zappy server on port %d\n", port);
+    printf("World size: %dx%d\n", width, height);
+    printf("Teams: ");
+    for (int i = 0; i < nb_teams; i++) {
+        printf("%s%s", team_names[i], (i < nb_teams - 1) ? ", " : "");
+    }
+    printf("\n");
+    printf("Clients per team: %d\n", clients_per_team);
+    printf("Frequency: %d\n", freq);
 
-    printf("%s", server->map_data);
-    close(server->socket_fd);
-    free(server->root_dir);
-    free(server->clients);
-    free(server->fds);
+    ret = setup_server(&server, port, width, height, team_names, nb_teams,
+        clients_per_team, freq);
 
-    return 0;
+    // if (ret == 0) {
+    //     run_server(&server);
+    // }
+
+    cleanup_args(team_names, nb_teams);
+    return ret;
 }
