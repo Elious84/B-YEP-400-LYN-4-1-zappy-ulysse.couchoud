@@ -21,21 +21,43 @@ async fn wait_for_ok(stream: &mut TcpStream, game_state: &mut GameState) -> Resu
     Ok(())
 }
 
+async fn wait_for_ok_simple(stream: &mut TcpStream) -> Result<()> {
+    let mut response = String::new();
+    let mut reader = BufReader::new(&mut *stream);
+    reader.read_line(&mut response).await?;
+    if response.trim() != "ok" {
+        println!("Warning: Expected 'ok' or valid broadcast but got: {}", response.trim());
+    }
+    Ok(())
+}
+
 pub async fn forward(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
     stream.write_all(b"Forward\n").await?;
-    wait_for_ok(stream, game_state).await?;
+    if game_state.is_busy {
+        wait_for_ok_simple(stream).await?;
+    } else {
+        wait_for_ok(stream, game_state).await?;
+    }
     Ok(())
 }
 
 pub async fn right(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
     stream.write_all(b"Right\n").await?;
-    wait_for_ok(stream, game_state).await?;
+    if game_state.is_busy {
+        wait_for_ok_simple(stream).await?;
+    } else {
+        wait_for_ok(stream, game_state).await?;
+    }
     Ok(())
 }
 
 pub async fn left(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
     stream.write_all(b"Left\n").await?;
-    wait_for_ok(stream, game_state).await?;
+    if game_state.is_busy {
+        wait_for_ok_simple(stream).await?;
+    } else {
+        wait_for_ok(stream, game_state).await?;
+    }
     Ok(())
 }
 
@@ -49,7 +71,7 @@ pub async fn look(stream: &mut TcpStream, game_state: &mut GameState) -> Result<
     // println!("Called Look, server responded with: {}", response);
 
     while !response.trim().starts_with("[") {
-        broadcast::find_broadcast(reader.get_mut(), response.trim(), game_state);
+        broadcast::find_broadcast(reader.get_mut(), response.trim(), game_state).await;
         let mut next_response = String::new();
         reader.read_line(&mut next_response).await?;
         response = next_response;
@@ -73,7 +95,11 @@ pub async fn inventory(stream: &mut TcpStream, game_state: &GameState) -> Result
 
 pub async fn broadcast(stream: &mut TcpStream, message: &str, game_state: &mut GameState) -> Result<()> {
     stream.write_all(format!("Broadcast {}\n", message).as_bytes()).await?;
-    wait_for_ok(stream, game_state).await?;
+    if game_state.is_busy {
+        wait_for_ok_simple(stream).await?;
+    } else {
+        wait_for_ok(stream, game_state).await?;
+    }
     Ok(())
 }
 
@@ -87,25 +113,41 @@ pub async fn connect_nbr(stream: &mut TcpStream, game_state: &GameState) -> Resu
 
 pub async fn fork(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
     stream.write_all(b"Fork\n").await?;
-    wait_for_ok(stream, game_state).await?;
+    if game_state.is_busy {
+        wait_for_ok_simple(stream).await?;
+    } else {
+        wait_for_ok(stream, game_state).await?;
+    }
     Ok(())
 }
 
 pub async fn eject(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
     stream.write_all(b"Eject\n").await?;
-    wait_for_ok(stream, game_state).await?;
+    if game_state.is_busy {
+        wait_for_ok_simple(stream).await?;
+    } else {
+        wait_for_ok(stream, game_state).await?;
+    }
     Ok(())
 }
 
 pub async fn take(stream: &mut TcpStream, object: &str, game_state: &mut GameState) -> Result<()> {
     stream.write_all(format!("Take {}\n", object).as_bytes()).await?;
-    wait_for_ok(stream, game_state).await?;
+    if game_state.is_busy {
+        wait_for_ok_simple(stream).await?;
+    } else {
+        wait_for_ok(stream, game_state).await?;
+    }
     Ok(())
 }
 
 pub async fn set(stream: &mut TcpStream, object: &str, game_state: &mut GameState) -> Result<()> {
     stream.write_all(format!("Set {}\n", object).as_bytes()).await?;
-    wait_for_ok(stream, game_state).await?;
+    if game_state.is_busy {
+        wait_for_ok_simple(stream).await?;
+    } else {
+        wait_for_ok(stream, game_state).await?;
+    }
     Ok(())
 }
 
