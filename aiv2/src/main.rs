@@ -43,6 +43,7 @@ pub struct GameState {
     pub world_height: i32,
     pub level: u32,
     pub is_busy: bool,
+    pub pending_broadcast_action: Option<u8>,
     pub inventory: inventory::Inventory,
 }
 
@@ -54,6 +55,7 @@ impl GameState {
             world_height,
             level: 1,
             is_busy: false,
+            pending_broadcast_action: None,
             inventory: inventory::Inventory::new(),
         }
     }

@@ -14,7 +14,12 @@ async fn wait_for_ok(stream: &mut TcpStream, game_state: &mut GameState) -> Resu
     let mut reader = BufReader::new(&mut *stream);
     reader.read_line(&mut response).await?;
     if response.trim() != "ok" {
-        if !broadcast::find_broadcast(stream, response.trim(), game_state).await {
+        let action = broadcast::find_broadcast_simple(response.trim(), game_state).await;
+        if let Some((direction, should_go)) = action {
+            if should_go {
+                game_state.pending_broadcast_action = Some(direction);
+            }
+        } else {
             println!("Warning: Expected 'ok' or valid broadcast but got: {}", response.trim());
         }
     }
@@ -37,6 +42,11 @@ pub async fn forward(stream: &mut TcpStream, game_state: &mut GameState) -> Resu
         wait_for_ok_simple(stream).await?;
     } else {
         wait_for_ok(stream, game_state).await?;
+        if let Some(direction) = game_state.pending_broadcast_action.take() {
+            game_state.is_busy = true;
+            Box::pin(broadcast::go_to_broadcast(stream, direction, game_state)).await?;
+            game_state.is_busy = false;
+        }
     }
     Ok(())
 }
