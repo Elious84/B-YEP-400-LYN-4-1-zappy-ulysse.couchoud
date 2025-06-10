@@ -12,57 +12,57 @@ fn count_players_in_tile(tile: &str) -> u32 {
         .count() as u32
 }
 
-async fn broadcast_level(stream: &mut TcpStream, level: u32, game_state: &GameState) -> Result<()> {
-    commands::broadcast(stream, &format!("[BROADCAST]:level_{}", level), &game_state).await?;
+async fn broadcast_level(stream: &mut TcpStream, level: u32, game_state: &mut GameState) -> Result<()> {
+    commands::broadcast(stream, &format!("[BROADCAST]:level_{}", level), game_state).await?;
     Ok(())
 }
 
-async fn get_resource(stream: &mut TcpStream, vision: &Vision, resource: &str, game_state: &GameState) -> Result<()> {
+async fn get_resource(stream: &mut TcpStream, vision: &Vision, resource: &str, game_state: &mut GameState) -> Result<()> {
     if vision.tiles[0].contains(resource) {
-        commands::take(stream, resource, &game_state).await?;
+        commands::take(stream, resource, game_state).await?;
     } else if vision.tiles[1].contains(resource) {
-        commands::forward(stream, &game_state).await?;
-        commands::left(stream, &game_state).await?;
-        commands::forward(stream, &game_state).await?;
-        commands::take(stream, resource, &game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::left(stream, game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::take(stream, resource, game_state).await?;
     } else if vision.tiles[2].contains(resource) {
-        commands::forward(stream, &game_state).await?;
-        commands::take(stream, resource, &game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::take(stream, resource, game_state).await?;
     } else if vision.tiles[3].contains(resource) {
-        commands::forward(stream, &game_state).await?;
-        commands::right(stream, &game_state).await?;
-        commands::forward(stream, &game_state).await?;
-        commands::take(stream, resource, &game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::right(stream, game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::take(stream, resource, game_state).await?;
     } else if vision.tiles[4].contains(resource) {
-        commands::forward(stream, &game_state).await?;
-        commands::forward(stream, &game_state).await?;
-        commands::left(stream, &game_state).await?;
-        commands::forward(stream, &game_state).await?;
-        commands::forward(stream, &game_state).await?;
-        commands::take(stream, resource, &game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::left(stream, game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::take(stream, resource, game_state).await?;
     } else if vision.tiles[5].contains(resource) {
-        commands::forward(stream, &game_state).await?;
-        commands::forward(stream, &game_state).await?;
-        commands::left(stream, &game_state).await?;
-        commands::forward(stream, &game_state).await?;
-        commands::take(stream, resource, &game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::left(stream, game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::take(stream, resource, game_state).await?;
     } else if vision.tiles[6].contains(resource) {
-        commands::forward(stream, &game_state).await?;
-        commands::forward(stream, &game_state).await?;
-        commands::take(stream, resource, &game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::take(stream, resource, game_state).await?;
     } else if vision.tiles[7].contains(resource) {
-        commands::forward(stream, &game_state).await?;
-        commands::forward(stream, &game_state).await?;
-        commands::right(stream, &game_state).await?;
-        commands::forward(stream, &game_state).await?;
-        commands::take(stream, resource, &game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::right(stream, game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::take(stream, resource, game_state).await?;
     } else if vision.tiles[8].contains(resource) {
-        commands::forward(stream, &game_state).await?;
-        commands::forward(stream, &game_state).await?;
-        commands::right(stream, &game_state).await?;
-        commands::forward(stream, &game_state).await?;
-        commands::forward(stream, &game_state).await?;
-        commands::take(stream, resource, &game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::right(stream, game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::forward(stream, game_state).await?;
+        commands::take(stream, resource, game_state).await?;
     }
     Ok(())
 }
@@ -71,13 +71,13 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: 
     // Fork and create a fork if nodup is not set
     if !args.nodup {
         for _ in 0..5 {
-            commands::fork(stream, &game_state).await?;
+            commands::fork(stream, &mut game_state).await?;
             crate::fork::create_fork(stream, args).await?;
         }
     }
     loop {
         // Look around
-        let response = commands::look(stream, &game_state).await?;
+        let response = commands::look(stream, &mut game_state).await?;
         let vision = Vision::new(&response);
 
         // Update inventory
@@ -90,33 +90,34 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: 
 
         // Check if we need food
         if game_state.inventory.food < 15 && vision.tiles.iter().any(|tile| tile.contains("food")) {
-            get_resource(stream, &vision, "food", &game_state).await?;
+            get_resource(stream, &vision, "food", &mut game_state).await?;
         // Check if we can level up
         } else if crate::incantation::can_level_up(stream, &game_state.inventory, game_state.level, players_in_tile).await? {
             // Broadcast our level to coordinate with other players
+
             if game_state.level > 1{
-                broadcast_level(stream, game_state.level, &game_state).await?;
+                broadcast_level(stream, game_state.level, &mut game_state).await?;
             }
             // Drop required stones for incantation
-            crate::incantation::drop_required_stones(stream, &game_state.inventory, game_state.level, &game_state).await?;
+            crate::incantation::drop_required_stones(stream, game_state.level, &mut game_state).await?;
             // Start incantation
-            commands::incantation(stream, &game_state).await?;
+            commands::incantation(stream, &mut game_state).await?;
             // Update level after successful incantation
             game_state.level += 1;
         } else if game_state.inventory.linemate < 3 && vision.tiles.iter().any(|tile| tile.contains("linemate")){
-            get_resource(stream, &vision, "linemate", &game_state).await?;
+            get_resource(stream, &vision, "linemate", &mut game_state).await?;
         } else if game_state.inventory.deraumere < 3 && vision.tiles.iter().any(|tile| tile.contains("deraumere")){
-            get_resource(stream, &vision, "deraumere", &game_state).await?;
+            get_resource(stream, &vision, "deraumere", &mut game_state).await?;
         } else if game_state.inventory.sibur < 3 && vision.tiles.iter().any(|tile| tile.contains("sibur")){
-            get_resource(stream, &vision, "sibur", &game_state).await?;
+            get_resource(stream, &vision, "sibur", &mut game_state).await?;
         } else if game_state.inventory.mendiane < 3 && vision.tiles.iter().any(|tile| tile.contains("mendiane")){
-            get_resource(stream, &vision, "mendiane", &game_state).await?;
+            get_resource(stream, &vision, "mendiane", &mut game_state).await?;
         } else if game_state.inventory.phiras < 3 && vision.tiles.iter().any(|tile| tile.contains("phiras")){
-            get_resource(stream, &vision, "phiras", &game_state).await?;
+            get_resource(stream, &vision, "phiras", &mut game_state).await?;
         } else if game_state.inventory.thystame < 3 && vision.tiles.iter().any(|tile| tile.contains("thystame")){
-            get_resource(stream, &vision, "thystame", &game_state).await?;
+            get_resource(stream, &vision, "thystame", &mut game_state).await?;
         } else {
-            commands::forward(stream, &game_state).await?;
+            commands::forward(stream, &mut game_state).await?;
         }
 
         // TODO: Add more game logic here

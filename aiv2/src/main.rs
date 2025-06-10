@@ -1,3 +1,4 @@
+use clap::builder::FalseyValueParser;
 use clap::Parser;
 use tokio::net::TcpStream;
 use tokio::io::{AsyncWriteExt, BufReader, AsyncBufReadExt};
@@ -41,6 +42,7 @@ pub struct GameState {
     pub world_width: i32,
     pub world_height: i32,
     pub level: u32,
+    pub is_busy: bool,
     pub inventory: inventory::Inventory,
 }
 
@@ -51,6 +53,7 @@ impl GameState {
             world_width,
             world_height,
             level: 1,
+            is_busy: false,
             inventory: inventory::Inventory::new(),
         }
     }
