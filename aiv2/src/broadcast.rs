@@ -5,18 +5,32 @@ use anyhow::Result;
 use regex::Regex;
 use tokio::io::{AsyncWriteExt, AsyncBufReadExt, BufReader};
 
+use crate::Orientation;
 use crate::commands::change_orientation;
 use crate::GameState;
 use crate::commands;
 
-pub async fn go_to_broadcast_atomic(stream: &mut TcpStream, direction: u8, game_state: &mut GameState) -> Result<()> {
-    println!("-------Going to direction {}-------", direction);
-    
-    // Marquer comme busy pour éviter les conflits
+fn get_absolute_direction(player_orientation: Orientation, broadcast_direction: u8) -> u8 {
+    let rotated = match player_orientation {
+        Orientation::North => [0,1,2,3,4,5,6,7,8],
+        Orientation::East  => [0,3,4,5,6,7,8,1,2],
+        Orientation::South => [0,5,6,7,8,1,2,3,4],
+        Orientation::West  => [0,7,8,1,2,3,4,5,6],
+    };
+    rotated[broadcast_direction as usize]
+}
+
+pub async fn go_to_broadcast_atomic(stream: &mut TcpStream, direction: u8, game_state: &mut GameState) -> Result<()> {    
     let was_busy = game_state.is_busy;
     game_state.is_busy = true;
+
+    let real_direction = get_absolute_direction(game_state.orientation, direction);
+    println!(
+        "-------Going to direction {} (corrected to {})-------",
+        direction, real_direction
+    );
     
-    match direction {
+    match real_direction {
         0 => {
             println!("Direction 0 means the broadcast comes from the same tile - ignoring");
         },
@@ -61,7 +75,6 @@ pub async fn go_to_broadcast_atomic(stream: &mut TcpStream, direction: u8, game_
         }
     }
     
-    // Restaurer l'état busy précédent
     game_state.is_busy = was_busy;
     Ok(())
 }
@@ -89,13 +102,11 @@ pub async fn find_broadcast_simple(message: &str, game_state: &GameState) -> Opt
 
         println!("[BROADCAST] Direction: {}, Payload: {}", direction, payload_str);
         
-        // Ignorer direction 0 (même tile)
         if direction == 0 {
             println!("Ignoring broadcast from same tile");
             return Some((direction, false));
         }
         
-        // Ne pas réagir aux broadcasts si on est busy (incantation en cours, etc.)
         if game_state.is_busy {
             println!("Ignoring broadcast - currently busy");
             return Some((direction, false));
@@ -152,7 +163,6 @@ pub async fn find_broadcast(stream: &mut TcpStream, message: &str, game_state: &
     if let Some((direction, should_go)) = find_broadcast_simple(message, game_state).await {
         if should_go && !game_state.is_busy {
             println!("Going to broadcast direction {} immediately", direction);
-            // Utiliser la version atomique pour éviter la récursion
             if let Err(e) = go_to_broadcast_atomic(stream, direction, game_state).await {
                 println!("Error in go_to_broadcast_atomic: {}", e);
             }
@@ -163,16 +173,15 @@ pub async fn find_broadcast(stream: &mut TcpStream, message: &str, game_state: &
     }
 }
 
-// Nouvelle fonction pour traiter les actions de broadcast en différé
-pub async fn process_pending_broadcast(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
-    if let Some(direction) = game_state.pending_broadcast_action.take() {
-        if !game_state.is_busy {
-            println!("Processing pending broadcast action: direction {}", direction);
-            go_to_broadcast_atomic(stream, direction, game_state).await?;
-        } else {
-            // Remettre l'action en attente si on est toujours busy
-            game_state.pending_broadcast_action = Some(direction);
-        }
-    }
-    Ok(())
-}
+// pub async fn process_pending_broadcast(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
+//     if let Some(direction) = game_state.pending_broadcast_action.take() {
+//         if !game_state.is_busy {
+//             println!("Processing pending broadcast action: direction {}", direction);
+//             go_to_broadcast_atomic(stream, direction, game_state).await?;
+//         } else {
+//             // Remettre l'action en attente si on est toujours busy
+//             game_state.pending_broadcast_action = Some(direction);
+//         }
+//     }
+//     Ok(())
+// }

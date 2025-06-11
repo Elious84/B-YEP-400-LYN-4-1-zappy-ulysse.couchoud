@@ -38,8 +38,7 @@ struct Args {
     nodup: bool,
 }
 
-#[derive(Debug)]
-#[derive(PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Orientation {
     North,
     East,

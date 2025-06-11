@@ -95,7 +95,7 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: 
         } else if crate::incantation::can_level_up(stream, &game_state.inventory, game_state.level).await? {
             while !crate::incantation::enough_player_to_level_up(game_state.level, players_in_tile) {
                 println!("Waiting for someone to level up with me... Im level {} and there is {} players", game_state.level, players_in_tile);
-                //broadcast_level(stream, game_state.level, &mut game_state).await?;
+                broadcast_level(stream, game_state.level, &mut game_state).await?;
             }
 
             // Drop required stones for incantation

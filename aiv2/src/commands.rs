@@ -20,14 +20,12 @@ async fn wait_for_ok_atomic(stream: &mut TcpStream) -> Result<()> {
     Ok(())
 }
 
-// Fonction pour les opérations normales
 async fn wait_for_ok(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
     let mut response = String::new();
     let mut reader = BufReader::new(&mut *stream);
     reader.read_line(&mut response).await?;
     
     if response.trim() != "ok" {
-        // Ne traiter les broadcasts QUE si on n'est pas busy
         if !game_state.is_busy {
             let action = broadcast::find_broadcast_simple(response.trim(), game_state).await;
             if let Some((direction, should_go)) = action {
@@ -217,15 +215,12 @@ pub async fn set(stream: &mut TcpStream, object: &str, game_state: &mut GameStat
 //     Ok(())
 // }
 
-// Nouvelle fonction pour l'incantation avec vérifications
 pub async fn incantation(stream: &mut TcpStream, game_state: &mut GameState) -> Result<bool> {
-    // Vérifier qu'on n'est pas déjà busy
     if game_state.is_busy {
         println!("Cannot start incantation: already busy");
         return Ok(false);
     }
     
-    // Marquer comme busy AVANT d'envoyer la commande
     game_state.is_busy = true;
     
     stream.write_all(b"Incantation\n").await?;
@@ -248,7 +243,6 @@ pub async fn incantation(stream: &mut TcpStream, game_state: &mut GameState) -> 
     
     println!("Incantation started successfully");
     
-    // Attendre le résultat de l'incantation
     let mut final_response = String::new();
     reader.read_line(&mut final_response).await?;
     
