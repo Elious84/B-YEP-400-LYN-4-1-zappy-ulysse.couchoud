@@ -5,6 +5,7 @@ use anyhow::Result;
 use regex::Regex;
 use tokio::io::{AsyncWriteExt, AsyncBufReadExt, BufReader};
 
+use crate::commands::change_orientation;
 use crate::GameState;
 use crate::commands;
 
@@ -16,9 +17,12 @@ pub async fn go_to_broadcast_atomic(stream: &mut TcpStream, direction: u8, game_
     game_state.is_busy = true;
     
     match direction {
+        0 => {
+            println!("Direction 0 means the broadcast comes from the same tile - ignoring");
+        },
         1 => send_command_atomic(stream, "Forward").await?,
         2 => { 
-            send_command_atomic(stream, "Right").await?; 
+            send_command_atomic(stream, "Right").await?;
             send_command_atomic(stream, "Forward").await?; 
         },
         3 => { 
@@ -51,9 +55,6 @@ pub async fn go_to_broadcast_atomic(stream: &mut TcpStream, direction: u8, game_
             send_command_atomic(stream, "Left").await?; 
             send_command_atomic(stream, "Left").await?; 
             send_command_atomic(stream, "Forward").await?; 
-        },
-        0 => {
-            println!("Direction 0 means the broadcast comes from the same tile - ignoring");
         },
         _ => {
             println!("Invalid direction {}", direction);

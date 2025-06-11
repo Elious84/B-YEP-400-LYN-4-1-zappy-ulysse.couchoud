@@ -1,3 +1,5 @@
+use std::num::NonZero;
+
 use clap::builder::FalseyValueParser;
 use clap::Parser;
 use tokio::net::TcpStream;
@@ -37,12 +39,22 @@ struct Args {
 }
 
 #[derive(Debug)]
+#[derive(PartialEq)]
+pub enum Orientation {
+    North,
+    East,
+    South,
+    West,
+}
+
+#[derive(Debug)]
 pub struct GameState {
     pub client_number: i32,
     pub world_width: i32,
     pub world_height: i32,
     pub level: u32,
     pub is_busy: bool,
+    pub orientation: Orientation,
     pub pending_broadcast_action: Option<u8>,
     pub inventory: inventory::Inventory,
 }
@@ -55,6 +67,7 @@ impl GameState {
             world_height,
             level: 1,
             is_busy: false,
+            orientation: Orientation::North,
             pending_broadcast_action: None,
             inventory: inventory::Inventory::new(),
         }

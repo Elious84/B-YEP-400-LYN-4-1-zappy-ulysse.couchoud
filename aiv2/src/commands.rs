@@ -2,7 +2,7 @@ use tokio::net::TcpStream;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use anyhow::Result;
 use crate::vision::Vision;
-use crate::broadcast;
+use crate::{broadcast, Orientation};
 use crate::GameState;
 
 //
@@ -42,6 +42,32 @@ async fn wait_for_ok(stream: &mut TcpStream, game_state: &mut GameState) -> Resu
     Ok(())
 }
 
+pub fn change_orientation(game_state: &mut GameState, direction: &str) {
+    if direction == "Right" {
+        if game_state.orientation == Orientation::North {
+            game_state.orientation = Orientation::East;
+        } else if game_state.orientation == Orientation::East {
+            game_state.orientation = Orientation::South;
+        } else if game_state.orientation == Orientation::South {
+            game_state.orientation = Orientation::West;
+        } else if game_state.orientation == Orientation::West {
+            game_state.orientation = Orientation::North;
+        }
+    } else if direction == "Left" {
+        if game_state.orientation == Orientation::North {
+            game_state.orientation = Orientation::West;
+        } else if game_state.orientation == Orientation::East {
+            game_state.orientation = Orientation::North;
+        } else if game_state.orientation == Orientation::South {
+            game_state.orientation = Orientation::East;
+        } else if game_state.orientation == Orientation::West {
+            game_state.orientation = Orientation::South;
+        }
+    } else {
+        println!("Invalid direction: {}", direction);
+    }
+}
+
 pub async fn forward(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
     stream.write_all(b"Forward\n").await?;
     if game_state.is_busy {
@@ -59,6 +85,7 @@ pub async fn right(stream: &mut TcpStream, game_state: &mut GameState) -> Result
     } else {
         wait_for_ok(stream, game_state).await?;
     }
+    change_orientation(game_state, "Right");
     Ok(())
 }
 
@@ -69,6 +96,7 @@ pub async fn left(stream: &mut TcpStream, game_state: &mut GameState) -> Result<
     } else {
         wait_for_ok(stream, game_state).await?;
     }
+    change_orientation(game_state, "Left");
     Ok(())
 }
 
