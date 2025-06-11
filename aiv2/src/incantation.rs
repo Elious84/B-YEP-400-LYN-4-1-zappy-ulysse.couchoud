@@ -43,7 +43,7 @@ pub fn get_requirements_for_level(level: u32) -> Option<LevelRequirement> {
 
 pub fn enough_player_to_level_up(level: u32, current_players: u32) -> bool {
     if let Some(requirements) = get_requirements_for_level(level) {
-        if current_players <= requirements.players {
+        if current_players >= requirements.players {
             return true;
         } else {
             return false;
