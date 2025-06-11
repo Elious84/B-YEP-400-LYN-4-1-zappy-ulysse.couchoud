@@ -41,11 +41,20 @@ pub fn get_requirements_for_level(level: u32) -> Option<LevelRequirement> {
     }
 }
 
-pub async fn can_level_up(_stream: &mut TcpStream, inventory: &Inventory, level: u32, current_players: u32) -> Result<bool> {
+pub fn enough_player_to_level_up(level: u32, current_players: u32) -> bool {
     if let Some(requirements) = get_requirements_for_level(level) {
-        if current_players < requirements.players {
-            return Ok(false);
+        if current_players <= requirements.players {
+            return true;
+        } else {
+            return false;
         }
+    } else {
+        return false;
+    }
+}
+
+pub async fn can_level_up(_stream: &mut TcpStream, inventory: &Inventory, level: u32) -> Result<bool> {
+    if let Some(requirements) = get_requirements_for_level(level) {
         Ok(inventory.linemate >= requirements.linemate &&
             inventory.deraumere >= requirements.deraumere &&
             inventory.sibur >= requirements.sibur &&

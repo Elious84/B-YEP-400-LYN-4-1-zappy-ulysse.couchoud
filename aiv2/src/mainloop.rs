@@ -92,7 +92,10 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: 
         if game_state.inventory.food < 15 && vision.tiles.iter().any(|tile| tile.contains("food")) {
             get_resource(stream, &vision, "food", &mut game_state).await?;
         // Check if we can level up
-        } else if crate::incantation::can_level_up(stream, &game_state.inventory, game_state.level, players_in_tile).await? {
+        } else if crate::incantation::can_level_up(stream, &game_state.inventory, game_state.level).await? {
+            while !crate::incantation::enough_player_to_level_up(game_state.level, players_in_tile) {
+                println!("Waiting for someone to level up with me...");
+            }
             // Broadcast our level to coordinate with other players
 
             if game_state.level > 1{
