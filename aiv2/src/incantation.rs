@@ -1,5 +1,5 @@
 use crate::inventory::Inventory;
-use crate::commands;
+use crate::{commands, GameState};
 use tokio::net::TcpStream;
 use anyhow::Result;
 
@@ -41,11 +41,20 @@ pub fn get_requirements_for_level(level: u32) -> Option<LevelRequirement> {
     }
 }
 
-pub async fn can_level_up(_stream: &mut TcpStream, inventory: &Inventory, level: u32, current_players: u32) -> Result<bool> {
+pub fn enough_player_to_level_up(level: u32, current_players: u32) -> bool {
     if let Some(requirements) = get_requirements_for_level(level) {
-        if current_players < requirements.players {
-            return Ok(false);
+        if current_players >= requirements.players {
+            return true;
+        } else {
+            return false;
         }
+    } else {
+        return false;
+    }
+}
+
+pub async fn can_level_up(_stream: &mut TcpStream, inventory: &Inventory, level: u32) -> Result<bool> {
+    if let Some(requirements) = get_requirements_for_level(level) {
         Ok(inventory.linemate >= requirements.linemate &&
             inventory.deraumere >= requirements.deraumere &&
             inventory.sibur >= requirements.sibur &&
@@ -58,42 +67,42 @@ pub async fn can_level_up(_stream: &mut TcpStream, inventory: &Inventory, level:
 }
 
 
-pub async fn drop_required_stones(stream: &mut TcpStream, inventory: &Inventory, level: u32) -> Result<()> {
+pub async fn drop_required_stones(stream: &mut TcpStream, level: u32, game_state: &mut GameState) -> Result<()> {
     if let Some(requirements) = get_requirements_for_level(level) {
         // Drop linemate
         for _ in 0..requirements.linemate {
-            if inventory.linemate > 0 {
-                commands::set(stream, "linemate").await?;
+            if game_state.inventory.linemate > 0 {
+                commands::set(stream, "linemate", game_state).await?;
             }
         }
         // Drop deraumere
         for _ in 0..requirements.deraumere {
-            if inventory.deraumere > 0 {
-                commands::set(stream, "deraumere").await?;
+            if game_state.inventory.deraumere > 0 {
+                commands::set(stream, "deraumere", game_state).await?;
             }
         }
         // Drop sibur
         for _ in 0..requirements.sibur {
-            if inventory.sibur > 0 {
-                commands::set(stream, "sibur").await?;
+            if game_state.inventory.sibur > 0 {
+                commands::set(stream, "sibur", game_state).await?;
             }
         }
         // Drop mendiane
         for _ in 0..requirements.mendiane {
-            if inventory.mendiane > 0 {
-                commands::set(stream, "mendiane").await?;
+            if game_state.inventory.mendiane > 0 {
+                commands::set(stream, "mendiane", game_state).await?;
             }
         }
         // Drop phiras
         for _ in 0..requirements.phiras {
-            if inventory.phiras > 0 {
-                commands::set(stream, "phiras").await?;
+            if game_state.inventory.phiras > 0 {
+                commands::set(stream, "phiras", game_state).await?;
             }
         }
         // Drop thystame
         for _ in 0..requirements.thystame {
-            if inventory.thystame > 0 {
-                commands::set(stream, "thystame").await?;
+            if game_state.inventory.thystame > 0 {
+                commands::set(stream, "thystame", game_state).await?;
             }
         }
     }

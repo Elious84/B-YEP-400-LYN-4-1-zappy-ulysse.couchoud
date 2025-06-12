@@ -1,3 +1,6 @@
+use std::num::NonZero;
+
+use clap::builder::FalseyValueParser;
 use clap::Parser;
 use tokio::net::TcpStream;
 use tokio::io::{AsyncWriteExt, BufReader, AsyncBufReadExt};
@@ -9,6 +12,7 @@ mod commands;
 mod inventory;
 mod incantation;
 mod fork;
+mod broadcast;
 
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None, disable_help_flag = true)]
@@ -34,12 +38,23 @@ struct Args {
     nodup: bool,
 }
 
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Orientation {
+    North,
+    East,
+    South,
+    West,
+}
+
 #[derive(Debug)]
 pub struct GameState {
     pub client_number: i32,
     pub world_width: i32,
     pub world_height: i32,
     pub level: u32,
+    pub is_busy: bool,
+    pub orientation: Orientation,
+    pub pending_broadcast_action: Option<u8>,
     pub inventory: inventory::Inventory,
 }
 
@@ -50,6 +65,9 @@ impl GameState {
             world_width,
             world_height,
             level: 1,
+            is_busy: false,
+            orientation: Orientation::North,
+            pending_broadcast_action: None,
             inventory: inventory::Inventory::new(),
         }
     }
