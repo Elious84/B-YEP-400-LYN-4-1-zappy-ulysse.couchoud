@@ -86,11 +86,11 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: 
 
         // Update inventory
         let inventory_response = commands::inventory(stream, &game_state).await?;
-        println!("Inventory: {}", inventory_response);
+        //println!("Inventory: {}", inventory_response);
         game_state.inventory = crate::inventory::Inventory::parse(&inventory_response)?;
 
         // Count players in current tile
-        let players_in_tile = count_players_in_tile(&vision.tiles[0]);
+        let mut players_in_tile = count_players_in_tile(&vision.tiles[0]);
 
         if game_state.following_broadcast {
             wait_for_ok(stream, &mut game_state).await?;
@@ -100,9 +100,20 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: 
         // Check if we can level up
         } else if crate::incantation::can_level_up(stream, &game_state.inventory, game_state.level).await? {
             while !crate::incantation::enough_player_to_level_up(game_state.level, players_in_tile) {
+                // Look around
+                let response = commands::look(stream, &mut game_state).await?;
+                let vision = Vision::new(&response);
+
+                // Update inventory
+                let inventory_response = commands::inventory(stream, &game_state).await?;
+                //println!("Inventory: {}", inventory_response);
+                game_state.inventory = crate::inventory::Inventory::parse(&inventory_response)?;
+
+                // Count players in current tile
+                players_in_tile = count_players_in_tile(&vision.tiles[0]);
                 println!("Waiting for someone to level up with me... Im level {} and there is {} players", game_state.level, players_in_tile);
                 broadcast_level(stream, game_state.level, &mut game_state).await?;
-                sleep(std::time::Duration::from_secs(1));
+                sleep(std::time::Duration::from_millis(800));
             }
 
             // Drop required stones for incantation
