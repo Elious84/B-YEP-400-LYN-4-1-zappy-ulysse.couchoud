@@ -140,10 +140,7 @@ int main(int ac, char **av)
     ret = parse_args(ac, av, &port, &width, &height, &team_names, &nb_teams,
         &clients_per_team, &freq);
 
-    if (ret == 0) {
-        cleanup_args(team_names, nb_teams);
-        return 0;
-    }
+    // ✅ CORRECTION : ret == 0 signifie ERREUR ou HELP
     if (ret != 0) {
         cleanup_args(team_names, nb_teams);
         return ret;
@@ -162,9 +159,9 @@ int main(int ac, char **av)
     ret = setup_server(&server, port, width, height, team_names, nb_teams,
         clients_per_team, freq);
 
-    // if (ret == 0) {
-    //     run_server(&server);
-    // }
+    if (ret == 0) {
+        run_server(&server);
+    }
 
     cleanup_args(team_names, nb_teams);
     return ret;
