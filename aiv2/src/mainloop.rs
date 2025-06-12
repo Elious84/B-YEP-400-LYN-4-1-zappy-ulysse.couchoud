@@ -8,6 +8,8 @@ use crate::vision::Vision;
 use crate::GameState;
 use crate::Args;
 
+use crate::commands::wait_for_ok;
+
 fn count_players_in_tile(tile: &str) -> u32 {
     tile.split_whitespace()
         .filter(|item| item.contains("player"))
@@ -90,8 +92,10 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: 
         // Count players in current tile
         let players_in_tile = count_players_in_tile(&vision.tiles[0]);
 
-        // Check if we need food
-        if game_state.inventory.food < 15 && vision.tiles.iter().any(|tile| tile.contains("food")) {
+        if game_state.following_broadcast {
+            wait_for_ok(stream, &mut game_state).await?;
+            // Check if we need food
+        } else if game_state.inventory.food < 15 && vision.tiles.iter().any(|tile| tile.contains("food")) {
             get_resource(stream, &vision, "food", &mut game_state).await?;
         // Check if we can level up
         } else if crate::incantation::can_level_up(stream, &game_state.inventory, game_state.level).await? {

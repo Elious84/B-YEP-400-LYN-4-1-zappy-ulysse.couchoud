@@ -54,7 +54,8 @@ pub struct GameState {
     pub level: u32,
     pub is_busy: bool,
     pub orientation: Orientation,
-    pub pending_broadcast_action: Option<u8>,
+    pub pending_broadcast_action: Option<u8>, //Should be useless but idk
+    pub following_broadcast: bool,
     pub inventory: inventory::Inventory,
 }
 
@@ -68,6 +69,7 @@ impl GameState {
             is_busy: false,
             orientation: Orientation::North,
             pending_broadcast_action: None,
+            following_broadcast: false,
             inventory: inventory::Inventory::new(),
         }
     }

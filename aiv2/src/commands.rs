@@ -20,21 +20,14 @@ async fn wait_for_ok_atomic(stream: &mut TcpStream) -> Result<()> {
     Ok(())
 }
 
-async fn wait_for_ok(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
+pub async fn wait_for_ok(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
     let mut response = String::new();
     let mut reader = BufReader::new(&mut *stream);
     reader.read_line(&mut response).await?;
     
     if response.trim() != "ok" {
-        if !game_state.is_busy {
-            let action = broadcast::find_broadcast_simple(response.trim(), game_state).await;
-            if let Some((direction, should_go)) = action {
-                if should_go {
-                    game_state.pending_broadcast_action = Some(direction);
-                }
-            }
-        } else {
-            println!("Warning: Expected 'ok' but got: {} (ignoring - busy)", response.trim());
+        if !broadcast::find_broadcast(reader.get_mut(), response.trim(), game_state).await {
+            println!("Warning: Expected 'ok' or valid broadcast but got: {}", response.trim());
         }
     }
     Ok(())

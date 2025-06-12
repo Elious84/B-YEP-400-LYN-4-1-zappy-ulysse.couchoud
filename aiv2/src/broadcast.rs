@@ -6,19 +6,20 @@ use anyhow::Result;
 use regex::Regex;
 use tokio::io::{AsyncWriteExt, AsyncBufReadExt, BufReader};
 
-use crate::Orientation;
 use crate::commands::change_orientation;
 use crate::GameState;
 use crate::commands;
 
-pub async fn go_to_broadcast_atomic(stream: &mut TcpStream, direction: u8, game_state: &mut GameState) -> Result<()> {    
+pub async fn go_to_broadcast_atomic(stream: &mut TcpStream, direction: u8, game_state: &mut GameState) -> Result<()> {
     let was_busy = game_state.is_busy;
     game_state.is_busy = true;
+
+    game_state.following_broadcast = true;
 
     match direction {
         0 => {
             println!("Direction 0 - waiting for incantation");
-            sleep(std::time::Duration::from_secs(60));
+            //sleep(std::time::Duration::from_secs(60));
         },
         1 => send_command_atomic(stream, "Forward").await?,
         2 => {
@@ -78,7 +79,7 @@ async fn send_command_atomic(stream: &mut TcpStream, command: &str) -> Result<()
     Ok(())
 }
 
-pub async fn find_broadcast_simple(message: &str, game_state: &GameState) -> Option<(u8, bool)> {
+pub async fn find_broadcast_simple(message: &str, game_state: &mut GameState) -> Option<(u8, bool)> {
     let re = Regex::new(r"message (\d+), \[BROADCAST\]:\s*(.*)").unwrap();
 
     if let Some(caps) = re.captures(message) {
@@ -89,6 +90,7 @@ pub async fn find_broadcast_simple(message: &str, game_state: &GameState) -> Opt
         
         if direction == 0 {
             println!("Ignoring broadcast from same tile");
+            //game_state.following_broadcast = false;
             return Some((direction, false));
         }
         
