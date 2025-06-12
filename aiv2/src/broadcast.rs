@@ -30,24 +30,24 @@ pub async fn go_to_broadcast_atomic(stream: &mut TcpStream, direction: u8, game_
         direction, real_direction
     );
     
-    match real_direction {
+    match direction {
         0 => {
-            println!("Direction 0 means the broadcast comes from the same tile - ignoring");
+            println!("WTF: Direction 0 means the broadcast comes from the same tile - ignoring");
         },
         1 => send_command_atomic(stream, "Forward").await?,
         2 => { 
-            send_command_atomic(stream, "Right").await?;
+            send_command_atomic(stream, "Forward").await?; 
+            send_command_atomic(stream, "Left").await?; 
             send_command_atomic(stream, "Forward").await?; 
         },
         3 => { 
-            send_command_atomic(stream, "Right").await?; 
-            send_command_atomic(stream, "Right").await?; 
+            send_command_atomic(stream, "Left").await?; 
             send_command_atomic(stream, "Forward").await?; 
         },
         4 => { 
-            send_command_atomic(stream, "Right").await?; 
-            send_command_atomic(stream, "Right").await?; 
-            send_command_atomic(stream, "Right").await?; 
+            send_command_atomic(stream, "Left").await?; 
+            send_command_atomic(stream, "Forward").await?; 
+            send_command_atomic(stream, "Left").await?; 
             send_command_atomic(stream, "Forward").await?; 
         },
         5 => { 
@@ -56,19 +56,19 @@ pub async fn go_to_broadcast_atomic(stream: &mut TcpStream, direction: u8, game_
             send_command_atomic(stream, "Forward").await?; 
         },
         6 => { 
-            send_command_atomic(stream, "Left").await?; 
-            send_command_atomic(stream, "Left").await?; 
-            send_command_atomic(stream, "Left").await?; 
+            send_command_atomic(stream, "Right").await?; 
+            send_command_atomic(stream, "Forward").await?; 
+            send_command_atomic(stream, "Right").await?; 
             send_command_atomic(stream, "Forward").await?; 
         },
         7 => { 
-            send_command_atomic(stream, "Left").await?; 
+            send_command_atomic(stream, "Right").await?; 
             send_command_atomic(stream, "Forward").await?; 
         },
         8 => { 
-            send_command_atomic(stream, "Left").await?; 
-            send_command_atomic(stream, "Left").await?; 
             send_command_atomic(stream, "Forward").await?; 
+            send_command_atomic(stream, "Right").await?; 
+            send_command_atomic(stream, "Forward").await?;  
         },
         _ => {
             println!("Invalid direction {}", direction);
