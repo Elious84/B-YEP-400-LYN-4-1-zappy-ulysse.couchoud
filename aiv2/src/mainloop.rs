@@ -1,3 +1,5 @@
+use std::thread::sleep;
+
 use tokio::net::TcpStream;
 use anyhow::Result;
 
@@ -96,6 +98,7 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: 
             while !crate::incantation::enough_player_to_level_up(game_state.level, players_in_tile) {
                 println!("Waiting for someone to level up with me... Im level {} and there is {} players", game_state.level, players_in_tile);
                 broadcast_level(stream, game_state.level, &mut game_state).await?;
+                sleep(std::time::Duration::from_secs(1));
             }
 
             // Drop required stones for incantation
