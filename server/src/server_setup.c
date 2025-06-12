@@ -1,0 +1,195 @@
+/*
+** EPITECH PROJECT, 2025
+** B-YEP-400-LYN-4-1-zappy-ulysse.couchoud
+** File description:
+** server_setup
+*/
+
+#include "../inc/my_server.h"
+
+static const double RESOURCE_DENSITY[MAX_RESOURCES] = {
+    0.5, // FOOD
+    0.3, // LINEMATE
+    0.15,// DERAUMERE
+    0.1, // SIBUR
+    0.1, // MENDIANE
+    0.08,// PHIRAS
+    0.05 // THYSTAME
+};
+
+void init_world(server_t *server)
+{
+    server->world = malloc(sizeof(tile_t *) * server->height);
+    if (!server->world) {
+        perror("malloc");
+        exit(84);
+    }
+
+    for (int y = 0; y < server->height; y++) {
+        server->world[y] = malloc(sizeof(tile_t) * server->width);
+        if (!server->world[y]) {
+            perror("malloc");
+            exit(84);
+        }
+
+        for (int x = 0; x < server->width; x++) {
+            memset(&server->world[y][x], 0, sizeof(tile_t));
+        }
+    }
+
+    spawn_resources(server);
+}
+
+void spawn_resources(server_t *server)
+{
+    int map_size = server->width * server->height;
+
+    for (int resource = 0; resource < MAX_RESOURCES; resource++) {
+        int quantity = (int) (map_size * RESOURCE_DENSITY[resource]);
+
+        if (quantity == 0)
+            quantity = 1;
+
+        for (int i = 0; i < quantity; i++) {
+            int x = rand() % server->width;
+            int y = rand() % server->height;
+            server->world[y][x].resources[resource]++;
+        }
+    }
+}
+
+int init_teams(server_t *server, char **team_names, int nb_teams,
+    int clients_per_team)
+{
+    server->teams = malloc(sizeof(team_t) * nb_teams);
+    if (!server->teams) {
+        perror("malloc");
+        return 84;
+    }
+
+    server->nb_teams = nb_teams;
+
+    for (int i = 0; i < nb_teams; i++) {
+        server->teams[i].name = strdup(team_names[i]);
+        if (!server->teams[i].name) {
+            perror("strdup");
+            return 84;
+        }
+        server->teams[i].max_clients = clients_per_team;
+        server->teams[i].connected_clients = 0;
+        server->teams[i].available_slots = clients_per_team;
+    }
+
+    return 0;
+}
+
+int create_socket(int port)
+{
+    int socket_fd;
+    struct sockaddr_in server_addr;
+    int opt = 1;
+
+    socket_fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (socket_fd < 0) {
+        perror("socket");
+        return -1;
+    }
+
+    if (setsockopt(socket_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt))
+        < 0) {
+        perror("setsockopt");
+        close(socket_fd);
+        return -1;
+    }
+
+    memset(&server_addr, 0, sizeof(server_addr));
+    server_addr.sin_family = AF_INET;
+    server_addr.sin_addr.s_addr = INADDR_ANY;
+    server_addr.sin_port = htons(port);
+
+    if (bind(socket_fd, (struct sockaddr *) &server_addr, sizeof(server_addr))
+        < 0) {
+        perror("bind");
+        close(socket_fd);
+        return -1;
+    }
+
+    if (listen(socket_fd, 10) < 0) {
+        perror("listen");
+        close(socket_fd);
+        return -1;
+    }
+
+    return socket_fd;
+}
+
+int setup_server(server_t *server, int port, int width, int height,
+    char **team_names, int nb_teams, int clients_per_team, int freq)
+{
+    memset(server, 0, sizeof(server_t));
+
+    server->port = port;
+    server->width = width;
+    server->height = height;
+    server->freq = freq;
+    server->next_player_id = 1;
+    server->game_running = true;
+    server->start_time = time(NULL);
+    server->socket_fd = create_socket(port);
+    if (server->socket_fd < 0) {
+        return 84;
+    }
+    if (init_teams(server, team_names, nb_teams, clients_per_team) != 0) {
+        close(server->socket_fd);
+        return 84;
+    }
+    srand(time(NULL));
+    init_world(server);
+    server->clients = malloc(sizeof(client_t) * MAX_CLIENTS);
+    if (!server->clients) {
+        perror("malloc");
+        close(server->socket_fd);
+        return 84;
+    }
+    memset(server->clients, 0, sizeof(client_t) * MAX_CLIENTS);
+
+    server->fds = malloc(sizeof(struct pollfd) * (MAX_CLIENTS + 1));
+    if (!server->fds) {
+        perror("malloc");
+        close(server->socket_fd);
+        free(server->clients);
+        return 84;
+    }
+    server->fds[0].fd = server->socket_fd;
+    server->fds[0].events = POLLIN;
+
+    printf("Zappy server initialized successfully\n");
+    return 0;
+}
+
+tile_t *get_tile(server_t *server, int x, int y)
+{
+    while (x < 0)
+        x += server->width;
+    while (y < 0)
+        y += server->height;
+    x %= server->width;
+    y %= server->height;
+
+    return &server->world[y][x];
+}
+
+void normalize_coordinates(server_t *server, int *x, int *y)
+{
+    while (*x < 0)
+        *x += server->width;
+    while (*y < 0)
+        *y += server->height;
+    *x %= server->width;
+    *y %= server->height;
+}
+
+bool is_valid_position(server_t *server, int x, int y)
+{
+    return (x >= 0 && x < server->width && y >= 0 && y < server->height);
+}
