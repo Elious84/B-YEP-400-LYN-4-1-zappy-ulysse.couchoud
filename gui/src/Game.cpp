@@ -44,6 +44,20 @@ void gui::Game::traiteMessage()
             }
         } else if (type == "sgt") {
             _unitRequest = std::stoi(message.substr(4));
+        } else if (type == "tna") {
+            std::string teamName = message.substr(4);
+            addTeam(teamName);
+        } else if (type == "enw") {
+            std::istringstream stream(message);
+            std::string cmd;
+            std::string eggStr, teamStr;
+            int x, y;
+            stream >> cmd >> eggStr >> teamStr >> x >> y;
+            int eggNumber = std::stoi(eggStr.substr(1));
+            int teamNumber = std::stoi(teamStr.substr(1));
+
+            std::cout << "Egg spawned: " << eggNumber << " for team: " << teamNumber << " at (" << x << ", " << y << ")" << std::endl;
+            _eggs.emplace_back(eggNumber, x, y, teamNumber);
         }
     }
 }
@@ -55,5 +69,11 @@ void gui::Game::afficheMap()
             std::cout << "(" << _map[y][i].first << ":" << _map[y][i].second << ") ";
         }
         std::cout << std::endl;
+    }
+    for (const auto &team : _teams) {
+        std::cout << "Team: " << team.getName() << std::endl;
+    }
+    for (const auto &egg : _eggs) {
+        std::cout << "Egg ID: " << egg.getId() << " at (" << egg.getPosition().first << ", " << egg.getPosition().second << ") for Team ID: " << egg.getTeamId() << std::endl;
     }
 }

@@ -46,17 +46,60 @@ namespace gui
         sbp
     };
 
+    class Team {
+    public:
+        Team(const std::string &name, int team)
+            : _name(name), _teamNbr(team){}
+        ~Team() = default;
+        const std::string &getName() const { return _name; };
+        // void addPlayer(const Player &player);
+    private:
+        std::string _name;
+        int _teamNbr;
+        // std::vector<Player> _players;
+    };
+
+    class Eggs {
+    public:
+        Eggs(int id, int x, int y, int teamId)
+            : _id(id), _x(x), _y(y), _teamId(teamId) {}
+        ~Eggs() = default;
+        int getId() const { return _id; }
+        void printId() const {
+            std::cout << "Team ID: " << _teamId << std::endl;
+            std::cout << "Position: (" << _x << ", " << _y << ")" << std::endl;
+            std::cout << "Egg ID: " << _id << std::endl;
+        };
+        std::pair<int, int> getPosition() const { return {_x, _y}; }
+        int getTeamId() const { return _teamId; }
+    private:
+        int _id;
+        int _x;
+        int _y;
+        int _teamId;
+        bool _spawnable = true;
+    };
+
     class Game {
     public:
         Game(std::queue<std::string> messages) : _messages(messages) {};
         ~Game() = default;
         void traiteMessage();
         void afficheMap();
+        void addTeam(const std::string &name) {
+            _teamCount++;
+            _teams.emplace_back(name, _teamCount);
+        };
+        void addEgg(int id, int x, int y, int teamId) {
+            _eggs.emplace_back(id, x, y, teamId);
+        };
     private:
         std::queue<std::string> _messages;
         std::vector<std::vector<std::pair<InventoryItem, int>>> _map;
         int _unitRequest;
-        std::vector<std::pair<std::pair<int, int>, std::pair<int, int>>> _egg; // eggnbr, team, posx, posy
+        std::vector<Team> _teams;
+        std::vector<Eggs> _eggs;
+        int _teamCount = 0;
     };
 
     enum Orientation {
@@ -88,14 +131,4 @@ namespace gui
     //     Orientation _orientation;
     // };
 
-    // class Team {
-    // public:
-    //     Team(const std::string &name)
-    //         : _name(name) {}
-    //     ~Team() = default;
-    //     void addPlayer(const Player &player);
-    // private:
-    //     std::string _name;
-    //     std::vector<Player> _players;
-    // };
 } // namespace gui
