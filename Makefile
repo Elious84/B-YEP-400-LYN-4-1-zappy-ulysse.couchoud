@@ -2,7 +2,7 @@ CC = gcc
 CXX = g++
 
 CFLAGS = -Wall -Wextra -Werror -I./server/inc -I./include/ai
-CXXFLAGS = -Wall -Wextra -Werror -I./include -I./include/gui -I/usr/include/SFML -std=c++17
+CXXFLAGS = -Wall -Wextra -Werror -I./include -I./include/gui -I/usr/include/SFML -std=c++17 -g3
 
 SERVER_SRCS = server/src/main.c \
               server/src/server.c \

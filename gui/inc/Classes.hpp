@@ -26,7 +26,7 @@ namespace gui
             SDL_Renderer *_renderer;
             std::unordered_map<std::string, SDL_Texture*> _assets;
     };
-    
+
     class Server {
     public:
         Server(std::string ip, int port);

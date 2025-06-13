@@ -21,7 +21,7 @@ int main(int ac, char **av)
         return 84;
     }
     gui::Server client(ip, port);
-    // gui::Gui gui;
+    gui::Gui gui;
 
     if (!client.connectToServer()) {
         std::cerr << "Failed to connect to server." << std::endl;
@@ -52,8 +52,8 @@ int main(int ac, char **av)
 
     game.traiteMessage();
     game.afficheMap();
-    // while (gui.isOpen() != true) {
-    //     gui.render();
-    // }
+    while (gui.isOpen() != true) {
+        gui.render();
+    }
     return 0;
 }
