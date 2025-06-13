@@ -17,10 +17,10 @@ void gui::Game::traiteMessage()
         if (type == "msz") {
             int mapWidth = std::stoi(message.substr(4, message.find(' ', 4) - 4));
             int mapHeight = std::stoi(message.substr(message.find(' ', 4) + 1));
-            int mapSize = mapHeight * mapWidth;
+            _mapSize = mapHeight * mapWidth;
 
             _map = std::vector<std::vector<std::pair<InventoryItem, int>>>(
-                mapSize,
+                _mapSize,
                 std::vector<std::pair<InventoryItem, int>>(7, std::make_pair(FOOD, 0))
             );
             for (auto &cell : _map) {
@@ -37,7 +37,8 @@ void gui::Game::traiteMessage()
             stream >> cmd >> x >> y;
             for (int i = 0; i < 7; ++i)
                 stream >> quantities[i];
-            int cell = x * 10 + y;
+            int mapSide = static_cast<int>(std::sqrt(_mapSize));
+            int cell = y * mapSide + x;
             for (int i = 0; i < 7; ++i) {
                 _map[cell][i].first = static_cast<InventoryItem>(i);
                 _map[cell][i].second = quantities[i];

@@ -96,6 +96,7 @@ namespace gui
     private:
         std::queue<std::string> _messages;
         std::vector<std::vector<std::pair<InventoryItem, int>>> _map;
+        int _mapSize;
         int _unitRequest;
         std::vector<Team> _teams;
         std::vector<Eggs> _eggs;
