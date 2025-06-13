@@ -5,6 +5,8 @@
 ** server_loop
 */
 
+
+
 #include "../inc/my_server.h"
 
 void run_server(server_t *server)
@@ -188,11 +190,9 @@ void execute_pending_commands(server_t *server)
 
     for (int i = 0; i < server->nb_clients; i++) {
         client_t *client = &server->clients[i];
-
         if (client->is_busy && current_time >= client->action_end_time) {
             client_t *participants[MAX_CLIENTS];
             int num_participants = 0;
-
             for (int j = 0; j < server->nb_clients; j++) {
                 client_t *other = &server->clients[j];
                 if (other->incantation_initiator_x
@@ -214,7 +214,6 @@ void execute_pending_commands(server_t *server)
                 client->is_busy = false;
             }
         }
-
         if (!client->is_busy && client->command_queue) {
             command_t *cmd = client->command_queue;
             if (current_time >= cmd->execution_time) {
@@ -270,12 +269,12 @@ void update_game_state(server_t *server)
     if (last_spawn_time == 0)
         last_spawn_time = current_time;
 
-    if (current_time - last_food_check >= (126.0 / server->freq)) {
+    double food_interval = 126.0 / server->freq;
+    if (current_time - last_food_check >= food_interval) {
         for (int i = 0; i < server->nb_clients; i++) {
             client_t *client = &server->clients[i];
             if (client->is_authenticated && !client->is_gui) {
-                if (current_time - client->last_food_time
-                    >= (126.0 / server->freq)) {
+                if (current_time - client->last_food_time >= food_interval) {
                     if (client->food_units > 0) {
                         client->food_units--;
                         client->last_food_time = current_time;
@@ -290,11 +289,10 @@ void update_game_state(server_t *server)
         }
         last_food_check = current_time;
     }
-
-    if (current_time - last_spawn_time >= (20.0 / server->freq)) {
+    double spawn_interval = 20.0 / server->freq;
+    if (current_time - last_spawn_time >= spawn_interval) {
         spawn_resources(server);
         last_spawn_time = current_time;
-
         static int spawn_counter = 0;
         spawn_counter++;
         if (spawn_counter % 5 == 0) {

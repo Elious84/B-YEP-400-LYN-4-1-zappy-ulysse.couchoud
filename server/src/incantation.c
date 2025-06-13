@@ -7,11 +7,16 @@
 
 #include "../inc/my_server.h"
 
-static const int INCANTATION_REQUIREMENTS[8][8] = {{1, 1, 1, 0, 0, 0, 0, 0},
-    {2, 2, 1, 1, 1, 0, 0, 0}, {3, 2, 2, 0, 1, 0, 2, 0},
-    {4, 4, 1, 1, 2, 0, 1, 0}, {5, 4, 1, 2, 1, 3, 0, 0},
-    {6, 6, 1, 2, 3, 0, 1, 0}, {7, 6, 2, 2, 2, 2, 2, 1},
-    {8, 0, 0, 0, 0, 0, 0, 0}};
+static const int INCANTATION_REQUIREMENTS[8][8] = {
+    {1, 1, 1, 0, 0, 0, 0, 0},// Level 1->2
+    {2, 1, 1, 1, 0, 0, 0, 0},// Level 2->3
+    {2, 2, 0, 1, 0, 2, 0, 0},// Level 3->4
+    {4, 1, 1, 2, 0, 1, 0, 0},// Level 4->5
+    {4, 1, 2, 1, 3, 0, 0, 0},// Level 5->6
+    {6, 1, 2, 3, 0, 1, 0, 0},// Level 6->7
+    {6, 2, 2, 2, 2, 2, 1, 0},// Level 7->8
+    {0, 0, 0, 0, 0, 0, 0, 0} // Level 8 (max)
+};
 
 bool check_incantation_requirements(server_t *server, client_t *client,
     client_t **participants, int *num_participants)
@@ -21,14 +26,15 @@ bool check_incantation_requirements(server_t *server, client_t *client,
     }
 
     int level = client->level;
-    int req_players = INCANTATION_REQUIREMENTS[level - 1][1];
-    int req_linemate = INCANTATION_REQUIREMENTS[level - 1][2];
-    int req_deraumere = INCANTATION_REQUIREMENTS[level - 1][3];
-    int req_sibur = INCANTATION_REQUIREMENTS[level - 1][4];
-    int req_mendiane = INCANTATION_REQUIREMENTS[level - 1][5];
-    int req_phiras = INCANTATION_REQUIREMENTS[level - 1][6];
-    int req_thystame = INCANTATION_REQUIREMENTS[level - 1][7];
+    int req_players = INCANTATION_REQUIREMENTS[level - 1][0];
+    int req_linemate = INCANTATION_REQUIREMENTS[level - 1][1];
+    int req_deraumere = INCANTATION_REQUIREMENTS[level - 1][2];
+    int req_sibur = INCANTATION_REQUIREMENTS[level - 1][3];
+    int req_mendiane = INCANTATION_REQUIREMENTS[level - 1][4];
+    int req_phiras = INCANTATION_REQUIREMENTS[level - 1][5];
+    int req_thystame = INCANTATION_REQUIREMENTS[level - 1][6];
 
+    // Compter les participants valides
     *num_participants = 0;
     for (int i = 0; i < server->nb_clients; i++) {
         client_t *other = &server->clients[i];
@@ -43,7 +49,6 @@ bool check_incantation_requirements(server_t *server, client_t *client,
     if (*num_participants < req_players) {
         return false;
     }
-
     tile_t *tile = get_tile(server, client->x, client->y);
     if (tile->resources[LINEMATE] < req_linemate
         || tile->resources[DERAUMERE] < req_deraumere
@@ -68,7 +73,8 @@ void start_incantation(server_t *server, client_t *client)
         return;
     }
 
-    time_t end_time = time(NULL) + (300.0 / server->freq);
+    time_t end_time = time(NULL) + (300 / server->freq);
+
     for (int i = 0; i < num_participants; i++) {
         participants[i]->is_busy = true;
         participants[i]->action_end_time = end_time;
@@ -78,8 +84,7 @@ void start_incantation(server_t *server, client_t *client)
     }
 
     char response[64];
-    snprintf(response, sizeof(response),
-        "Elevation underway\nCurrent level: %d\n", client->level);
+    snprintf(response, sizeof(response), "Elevation underway\n");
     for (int i = 0; i < num_participants; i++) {
         send_response(participants[i], response);
     }
@@ -95,7 +100,6 @@ void complete_incantation(server_t *server, client_t **participants,
         return;
 
     client_t *initiator = participants[0];
-
     int valid_participants = 0;
     client_t *valid_list[MAX_CLIENTS];
 
@@ -119,16 +123,16 @@ void complete_incantation(server_t *server, client_t **participants,
             initiator->incantation_initiator_y, 0);
         return;
     }
-
     int level = initiator->incantation_level;
     tile_t *tile = get_tile(server, initiator->incantation_initiator_x,
         initiator->incantation_initiator_y);
-    tile->resources[LINEMATE] -= INCANTATION_REQUIREMENTS[level - 1][2];
-    tile->resources[DERAUMERE] -= INCANTATION_REQUIREMENTS[level - 1][3];
-    tile->resources[SIBUR] -= INCANTATION_REQUIREMENTS[level - 1][4];
-    tile->resources[MENDIANE] -= INCANTATION_REQUIREMENTS[level - 1][5];
-    tile->resources[PHIRAS] -= INCANTATION_REQUIREMENTS[level - 1][6];
-    tile->resources[THYSTAME] -= INCANTATION_REQUIREMENTS[level - 1][7];
+
+    tile->resources[LINEMATE] -= INCANTATION_REQUIREMENTS[level - 1][1];
+    tile->resources[DERAUMERE] -= INCANTATION_REQUIREMENTS[level - 1][2];
+    tile->resources[SIBUR] -= INCANTATION_REQUIREMENTS[level - 1][3];
+    tile->resources[MENDIANE] -= INCANTATION_REQUIREMENTS[level - 1][4];
+    tile->resources[PHIRAS] -= INCANTATION_REQUIREMENTS[level - 1][5];
+    tile->resources[THYSTAME] -= INCANTATION_REQUIREMENTS[level - 1][6];
 
     for (int i = 0; i < valid_participants; i++) {
         valid_list[i]->level++;

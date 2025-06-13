@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** B-YEP-400-LYN-4-1-zappy-ulysse.couchoud
 ** File description:
-** main
+** main - Version corrigée
 */
 
 #include "../inc/my_server.h"
@@ -94,7 +94,6 @@ int parse_args(int ac, char **av, int *port, int *width, int *height,
             return 84;
         }
     }
-
     if (*port <= 0 || *port > 65535) {
         fprintf(stderr, "Error: Invalid port number\n");
         return 84;
@@ -115,8 +114,7 @@ int parse_args(int ac, char **av, int *port, int *width, int *height,
         fprintf(stderr, "Error: Invalid frequency\n");
         return 84;
     }
-
-    return 0;
+    return 1;
 }
 
 void cleanup_args(char **team_names, int nb_teams)
@@ -140,10 +138,13 @@ int main(int ac, char **av)
     ret = parse_args(ac, av, &port, &width, &height, &team_names, &nb_teams,
         &clients_per_team, &freq);
 
-    // ✅ CORRECTION : ret == 0 signifie ERREUR ou HELP
-    if (ret != 0) {
+    if (ret == 0) {
         cleanup_args(team_names, nb_teams);
-        return ret;
+        return 0;
+    }
+    if (ret == 84) {
+        cleanup_args(team_names, nb_teams);
+        return 84;
     }
 
     printf("Starting Zappy server on port %d\n", port);

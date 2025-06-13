@@ -5,6 +5,7 @@
 ** client_command
 */
 
+
 #include "../inc/my_server.h"
 
 void process_command(server_t *server, client_t *client, char *command)
@@ -29,34 +30,36 @@ void process_command(server_t *server, client_t *client, char *command)
     if (!cmd)
         return;
 
+    double time_unit = 1.0 / server->freq;
+
     if (strcmp(cmd, "Look") == 0 || strcmp(cmd, "Inventory") == 0
         || strcmp(cmd, "Connect_nbr") == 0) {
         add_command_to_queue(client, cmd, args, 0);
     } else if (strcmp(cmd, "Forward") == 0 || strcmp(cmd, "Right") == 0
         || strcmp(cmd, "Left") == 0 || strcmp(cmd, "Eject") == 0) {
-        add_command_to_queue(client, cmd, args, 7);
+        add_command_to_queue(client, cmd, args, (int)(7 * time_unit));
     } else if (strcmp(cmd, "Take") == 0) {
         if (!args || strlen(args) == 0) {
             send_response(client, "ko\n");
             return;
         }
-        add_command_to_queue(client, cmd, args, 7);
+        add_command_to_queue(client, cmd, args, (int)(7 * time_unit));
     } else if (strcmp(cmd, "Set") == 0) {
         if (!args || strlen(args) == 0) {
             send_response(client, "ko\n");
             return;
         }
-        add_command_to_queue(client, cmd, args, 7);
+        add_command_to_queue(client, cmd, args, (int)(7 * time_unit));
     } else if (strcmp(cmd, "Broadcast") == 0) {
         if (!args || strlen(args) == 0) {
             send_response(client, "ko\n");
             return;
         }
-        add_command_to_queue(client, cmd, args, 7);
+        add_command_to_queue(client, cmd, args, (int)(7 * time_unit));
     } else if (strcmp(cmd, "Fork") == 0) {
-        add_command_to_queue(client, cmd, args, 42);
+        add_command_to_queue(client, cmd, args, (int)(42 * time_unit));
     } else if (strcmp(cmd, "Incantation") == 0) {
-        add_command_to_queue(client, cmd, args, 300);
+        add_command_to_queue(client, cmd, args, (int)(300 * time_unit));
     } else {
         send_response(client, "ko\n");
     }
@@ -99,7 +102,6 @@ void cmd_look(server_t *server, client_t *client)
                 strcat(response, ",");
             }
             first = false;
-
             for (int i = 0; i < server->nb_clients; i++) {
                 if (server->clients[i].x == x && server->clients[i].y == y
                     && !server->clients[i].is_gui
@@ -107,7 +109,6 @@ void cmd_look(server_t *server, client_t *client)
                     strcat(response, "player ");
                 }
             }
-
             for (int r = 0; r < MAX_RESOURCES; r++) {
                 for (int count = 0; count < tile->resources[r]; count++) {
                     strcat(response, resource_to_string(r));
@@ -115,6 +116,10 @@ void cmd_look(server_t *server, client_t *client)
                 }
             }
         }
+    }
+    size_t len = strlen(response);
+    if (len > 1 && response[len - 1] == ' ') {
+        response[len - 1] = '\0';
     }
 
     strcat(response, "]\n");
@@ -211,7 +216,7 @@ void cmd_broadcast(server_t *server, client_t *client, char *message)
         if (target->is_authenticated && !target->is_gui && target != client) {
             int direction = calculate_sound_direction(server, client, target);
             char broadcast_msg[512];
-            snprintf(broadcast_msg, sizeof(broadcast_msg), "message %d,%s\n",
+            snprintf(broadcast_msg, sizeof(broadcast_msg), "message %d, %s\n",
                 direction, message);
             send_response(target, broadcast_msg);
         }
@@ -223,6 +228,7 @@ void cmd_broadcast(server_t *server, client_t *client, char *message)
 
 void cmd_fork(server_t *server, client_t *client)
 {
+    // Créer un œuf pour l'équipe
     for (int i = 0; i < server->nb_teams; i++) {
         if (strcmp(server->teams[i].name, client->team_name) == 0) {
             server->teams[i].available_slots++;
@@ -230,7 +236,7 @@ void cmd_fork(server_t *server, client_t *client)
         }
     }
 
-    (server, client);
+    notify_gui_fork(server, client);
     send_response(client, "ok\n");
 }
 

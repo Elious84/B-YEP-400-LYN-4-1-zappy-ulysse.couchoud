@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** B-YEP-400-LYN-4-1-zappy-ulysse.couchoud
 ** File description:
-** utility functions - Fixed version
+** server_utils
 */
 
 #include "../inc/my_server.h"
@@ -88,7 +88,7 @@ void send_response(client_t *client, const char *response)
     }
 }
 
-void add_command_to_queue(client_t *client, char *cmd, char *args, int execution_time)
+void add_command_to_queue(client_t *client, char *cmd, char *args, int execution_delay)
 {
     command_t *new_cmd = malloc(sizeof(command_t));
     if (!new_cmd) {
@@ -98,7 +98,7 @@ void add_command_to_queue(client_t *client, char *cmd, char *args, int execution
 
     new_cmd->cmd = strdup(cmd);
     new_cmd->args = args ? strdup(args) : NULL;
-    new_cmd->execution_time = time(NULL) + (double)execution_time / 100.0;
+    new_cmd->execution_time = time(NULL) + execution_delay;
     new_cmd->next = NULL;
 
     if (!client->command_queue) {
@@ -164,13 +164,20 @@ int calculate_sound_direction(server_t *server, client_t *sender, client_t *rece
     int dx = sender->x - receiver->x;
     int dy = sender->y - receiver->y;
 
-    if (abs(dx) > server->width / 2)
-        dx = dx > 0 ? dx - server->width : dx + server->width;
-    if (abs(dy) > server->height / 2)
-        dy = dy > 0 ? dy - server->height : dy + server->height;
+    if (abs(dx) > server->width / 2) {
+        if (dx > 0)
+            dx = dx - server->width;
+        else
+            dx = dx + server->width;
+    }
+    if (abs(dy) > server->height / 2) {
+        if (dy > 0)
+            dy = dy - server->height;
+        else
+            dy = dy + server->height;
+    }
 
     double angle = atan2(-dy, dx);
-
     double receiver_angle = 0;
     switch (receiver->orientation) {
         case NORTH: receiver_angle = M_PI / 2; break;
@@ -178,14 +185,11 @@ int calculate_sound_direction(server_t *server, client_t *sender, client_t *rece
         case SOUTH: receiver_angle = -M_PI / 2; break;
         case WEST: receiver_angle = M_PI; break;
     }
-
     angle -= receiver_angle;
-
     while (angle < 0)
         angle += 2 * M_PI;
     while (angle >= 2 * M_PI)
         angle -= 2 * M_PI;
-
     int direction = (int)((angle + M_PI / 8) / (M_PI / 4)) % 8 + 1;
 
     return direction;
