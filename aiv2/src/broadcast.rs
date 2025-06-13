@@ -19,7 +19,6 @@ pub async fn go_to_broadcast_atomic(stream: &mut TcpStream, direction: u8, game_
     match direction {
         0 => {
             println!("Direction 0 - waiting for incantation");
-            //sleep(std::time::Duration::from_secs(60));
         },
         1 => send_command_atomic(stream, "Forward").await?,
         2 => {

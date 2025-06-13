@@ -16,10 +16,15 @@ fn count_players_in_tile(tile: &str) -> u32 {
         .count() as u32
 }
 
-async fn broadcast_level(stream: &mut TcpStream, level: u32, game_state: &mut GameState) -> Result<()> {
+async fn broadcast_level_up(stream: &mut TcpStream, level: u32, game_state: &mut GameState) -> Result<()> {
     commands::broadcast(stream, &format!("[BROADCAST]:level_{}", level), game_state).await?;
     Ok(())
 }
+
+// async fn broadcast_level_done(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
+//     commands::broadcast(stream, &format!("[BROADCAST]:level_{}", game_state).await?;
+//     Ok(())
+// }
 
 async fn get_resource(stream: &mut TcpStream, vision: &Vision, resource: &str, game_state: &mut GameState) -> Result<()> {
     if vision.tiles[0].contains(resource) {
@@ -112,8 +117,8 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: 
                 // Count players in current tile
                 players_in_tile = count_players_in_tile(&vision.tiles[0]);
                 println!("Waiting for someone to level up with me... Im level {} and there is {} players", game_state.level, players_in_tile);
-                broadcast_level(stream, game_state.level, &mut game_state).await?;
-                sleep(std::time::Duration::from_millis(800));
+                broadcast_level_up(stream, game_state.level, &mut game_state).await?;
+                sleep(std::time::Duration::from_millis(500));
             }
 
             // Drop required stones for incantation

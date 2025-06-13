@@ -227,10 +227,12 @@ pub async fn incantation(stream: &mut TcpStream, game_state: &mut GameState) -> 
     if response == "ko" {
         println!("Error: Incantation failed to start. Received: ko");
         game_state.is_busy = false;
+        game_state.following_broadcast = false;
         return Ok(false);
     } else if response != "Elevation underway" {
         println!("Error: Incantation failed to start. Received: {}", response);
         game_state.is_busy = false;
+        game_state.following_broadcast = false;
         return Ok(false);
     }
     
@@ -244,10 +246,12 @@ pub async fn incantation(stream: &mut TcpStream, game_state: &mut GameState) -> 
     if final_response.starts_with("Current level:") {
         println!("Incantation successful: {}", final_response);
         game_state.is_busy = false;
+        game_state.following_broadcast = false;
         return Ok(true);
     } else {
         println!("Incantation failed: {}", final_response);
         game_state.is_busy = false;
+        game_state.following_broadcast = false;
         return Ok(false);
     }
 }
