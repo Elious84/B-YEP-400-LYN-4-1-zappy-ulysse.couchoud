@@ -3,8 +3,8 @@ CXX = g++
 
 CFLAGS = -Wall -Wextra -Werror -I./server/inc -I./include/ai
 CXXFLAGS = -Wall -Wextra -Werror -I./include -I./include/gui -std=c++17 -g3 -fPIC
-QTFLAGS = $(shell pkg-config --cflags Qt5Core Qt5Network)
-QTLIBS = $(shell pkg-config --libs Qt5Core Qt5Network)
+QTFLAGS = $(shell pkg-config --cflags Qt5Core Qt5Network Qt5Widgets)
+QTLIBS = $(shell pkg-config --libs Qt5Core Qt5Network Qt5Widgets)
 
 SERVER_SRCS = server/src/main.c \
               server/src/server.c \
