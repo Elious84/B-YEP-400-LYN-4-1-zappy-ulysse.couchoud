@@ -26,9 +26,6 @@
 #include <thread>
 #include <chrono>
 #include <cctype>
-#include <SFML/Graphics.hpp>
-#include <SFML/System/Clock.hpp>
-#include <SFML/System/Time.hpp>
 #include <cmath>
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_mouse.h>

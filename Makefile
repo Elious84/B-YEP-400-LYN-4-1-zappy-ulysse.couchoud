@@ -2,7 +2,7 @@ CC = gcc
 CXX = g++
 
 CFLAGS = -Wall -Wextra -Werror -I./server/inc -I./include/ai
-CXXFLAGS = -Wall -Wextra -Werror -I./include -I./include/gui -I/usr/include/SFML -std=c++17 -g3
+CXXFLAGS = -Wall -Wextra -Werror -I./include -I./include/gui -std=c++17 -g3
 QTFLAGS = $(shell pkg-config --cflags Qt5Core Qt5Network)
 QTLIBS = $(shell pkg-config --libs Qt5Core Qt5Network)
 
@@ -45,7 +45,7 @@ zappy_server: $(SERVER_OBJS)
 
 # GUI compilation
 zappy_gui: $(GUI_OBJS)
-	$(CXX) $(CXXFLAGS) -o $@ $(GUI_OBJS) -lsfml-graphics -lsfml-window -lsfml-system -lsfml-network `sdl2-config --cflags --libs` -lSDL2_image -lSDL2_ttf
+	$(CXX) $(CXXFLAGS) -o $@ $(GUI_OBJS) `sdl2-config --cflags --libs` -lSDL2_image -lSDL2_ttf
 
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
