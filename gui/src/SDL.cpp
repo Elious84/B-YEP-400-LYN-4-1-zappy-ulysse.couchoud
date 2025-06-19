@@ -6,6 +6,7 @@
 */
 
 #include "../inc/Infos.hpp"
+#include <QWidget>
 
 gui::Gui::Gui()
 {
