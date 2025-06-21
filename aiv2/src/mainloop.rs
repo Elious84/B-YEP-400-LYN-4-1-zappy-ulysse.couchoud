@@ -134,10 +134,10 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: 
             crate::incantation::drop_required_stones(stream, game_state.level, &mut game_state).await?;
             // Start incantation
             commands::incantation(stream, &mut game_state).await?;
-            // Say that the incantation is done so IA are not stuck
-            // if game_state.level > 1 {
-            //     broadcast_level_done(stream, &mut game_state, action_id).await?;
-            // }
+            //Say that the incantation is done so IA are not stuck
+            if game_state.level > 2 {
+                broadcast_level_done(stream, &mut game_state, action_id).await?;
+            }
         } else if game_state.inventory.linemate < 3 && vision.tiles.iter().any(|tile| tile.contains("linemate")){
             get_resource(stream, &vision, "linemate", &mut game_state).await?;
         } else if game_state.inventory.deraumere < 3 && vision.tiles.iter().any(|tile| tile.contains("deraumere")){

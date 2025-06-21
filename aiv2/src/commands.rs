@@ -216,7 +216,7 @@ pub async fn incantation(stream: &mut TcpStream, game_state: &mut GameState) -> 
     let final_response = final_response.trim();
     
     if final_response.starts_with("Current level:") {
-        println!("Incantation successful: {}", final_response);
+        println!("Successful incantation: {}", final_response);
         game_state.is_busy = false;
         game_state.following_broadcast.action = false;
         // Update level after successful incantation

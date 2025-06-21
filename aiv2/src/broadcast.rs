@@ -105,22 +105,23 @@ pub async fn find_broadcast_simple(message: &str, game_state: &mut GameState) ->
             println!("[BROADCAST] Incantation done, Action ID: {}", action_id.unwrap());
         }
 
-        if direction == 0 {
-            println!("Ignoring broadcast from same tile");
-            return Some((direction, false));
-        }
-        
-        if game_state.is_busy {
-            println!("Ignoring broadcast - currently busy");
-            return Some((direction, false));
-        }
-        
         if is_incantation_done {
             if action_id == Some(game_state.following_broadcast.action_id) {
                 println!("Incantation is starting, im now stopping following the broadcast signal");
                 game_state.following_broadcast.action = false;
+                game_state.is_busy = false;
                 return Some((direction, false));
             }
+        }
+
+        if game_state.is_busy {
+            println!("Ignoring broadcast - currently busy");
+            return Some((direction, false));
+        }
+
+        if direction == 0 {
+            println!("Ignoring broadcast from same tile");
+            return Some((direction, false));
         }
 
         if let Some(lvl) = level {
