@@ -2,7 +2,7 @@ use tokio::net::TcpStream;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use anyhow::Result;
 use crate::vision::Vision;
-use crate::{broadcast, Orientation};
+use crate::{broadcast};
 use crate::GameState;
 
 //
@@ -33,32 +33,6 @@ pub async fn wait_for_ok(stream: &mut TcpStream, game_state: &mut GameState) -> 
     Ok(())
 }
 
-pub fn change_orientation(game_state: &mut GameState, direction: &str) {
-    if direction == "Right" {
-        if game_state.orientation == Orientation::North {
-            game_state.orientation = Orientation::East;
-        } else if game_state.orientation == Orientation::East {
-            game_state.orientation = Orientation::South;
-        } else if game_state.orientation == Orientation::South {
-            game_state.orientation = Orientation::West;
-        } else if game_state.orientation == Orientation::West {
-            game_state.orientation = Orientation::North;
-        }
-    } else if direction == "Left" {
-        if game_state.orientation == Orientation::North {
-            game_state.orientation = Orientation::West;
-        } else if game_state.orientation == Orientation::East {
-            game_state.orientation = Orientation::North;
-        } else if game_state.orientation == Orientation::South {
-            game_state.orientation = Orientation::East;
-        } else if game_state.orientation == Orientation::West {
-            game_state.orientation = Orientation::South;
-        }
-    } else {
-        println!("Invalid direction: {}", direction);
-    }
-}
-
 pub async fn forward(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
     stream.write_all(b"Forward\n").await?;
     if game_state.is_busy {
@@ -76,7 +50,6 @@ pub async fn right(stream: &mut TcpStream, game_state: &mut GameState) -> Result
     } else {
         wait_for_ok(stream, game_state).await?;
     }
-    change_orientation(game_state, "Right");
     Ok(())
 }
 
@@ -87,7 +60,6 @@ pub async fn left(stream: &mut TcpStream, game_state: &mut GameState) -> Result<
     } else {
         wait_for_ok(stream, game_state).await?;
     }
-    change_orientation(game_state, "Left");
     Ok(())
 }
 
@@ -215,7 +187,7 @@ pub async fn incantation(stream: &mut TcpStream, game_state: &mut GameState) -> 
     }
     
     game_state.is_busy = true;
-    
+
     stream.write_all(b"Incantation\n").await?;
     
     let mut response = String::new();
@@ -227,12 +199,12 @@ pub async fn incantation(stream: &mut TcpStream, game_state: &mut GameState) -> 
     if response == "ko" {
         println!("Error: Incantation failed to start. Received: ko");
         game_state.is_busy = false;
-        game_state.following_broadcast = false;
+        game_state.following_broadcast.action = false;
         return Ok(false);
     } else if response != "Elevation underway" {
         println!("Error: Incantation failed to start. Received: {}", response);
         game_state.is_busy = false;
-        game_state.following_broadcast = false;
+        game_state.following_broadcast.action = false;
         return Ok(false);
     }
     
@@ -246,12 +218,14 @@ pub async fn incantation(stream: &mut TcpStream, game_state: &mut GameState) -> 
     if final_response.starts_with("Current level:") {
         println!("Incantation successful: {}", final_response);
         game_state.is_busy = false;
-        game_state.following_broadcast = false;
+        game_state.following_broadcast.action = false;
+        // Update level after successful incantation
+            game_state.level += 1;
         return Ok(true);
     } else {
         println!("Incantation failed: {}", final_response);
         game_state.is_busy = false;
-        game_state.following_broadcast = false;
+        game_state.following_broadcast.action = false;
         return Ok(false);
     }
 }

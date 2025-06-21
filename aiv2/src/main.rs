@@ -1,9 +1,10 @@
 use std::num::NonZero;
 
-use clap::builder::FalseyValueParser;
+use clap::builder::{FalseyValueParser, NonEmptyStringValueParser};
 use clap::Parser;
 use tokio::net::TcpStream;
 use tokio::io::{AsyncWriteExt, BufReader, AsyncBufReadExt};
+use tokio::time::Instant;
 use anyhow::{Result, Context};
 
 mod mainloop;
@@ -39,11 +40,11 @@ struct Args {
 }
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub enum Orientation {
-    North,
-    East,
-    South,
-    West,
+pub struct Following {
+    action: bool,
+    level: u32,
+    action_id: u32,
+    started_at: Instant,
 }
 
 #[derive(Debug)]
@@ -53,9 +54,7 @@ pub struct GameState {
     pub world_height: i32,
     pub level: u32,
     pub is_busy: bool,
-    pub orientation: Orientation,
-    pub pending_broadcast_action: Option<u8>, //Should be useless but idk
-    pub following_broadcast: bool,
+    pub following_broadcast: Following,
     pub inventory: inventory::Inventory,
 }
 
@@ -67,9 +66,7 @@ impl GameState {
             world_height,
             level: 1,
             is_busy: false,
-            orientation: Orientation::North,
-            pending_broadcast_action: None,
-            following_broadcast: false,
+            following_broadcast: Following { action: false, level: 0, action_id: 0, started_at: Instant::now() },
             inventory: inventory::Inventory::new(),
         }
     }
