@@ -1,59 +1,35 @@
 /*
 ** EPITECH PROJECT, 2024
-** B-YEP-400-LYN-4-1-zappy-ulysse.couchoud
+** test
 ** File description:
-** main.cpp
+** test.cpp
 */
 
-#include "../inc/Infos.hpp"
+#include "../inc/client.hpp"
+#include "../inc/worker.hpp"
 
-int main(int ac, char **av)
+int main(int argc, char *argv[])
 {
-    if (ac != 5) {
-        std::cerr << "USAGE: " << av[0] << "\n\t--help  nbParams[0] isMandatory : 0\n\t-h <host> is the name of the host; localhost by default nbParams[1] isMandatory : 0\n\t-p <port> is the port number nbParams[1] isMandatory : 0" << std::endl;
-        return 84;
+    if (argc != 5) {
+        qDebug() << "Usage: ./client <team_name> <ip_address> <port>";
+        return 1;
     }
-    std::string ip = av[2];
-    int port = std::stoi(av[4]);
 
-    if (port <= 0 || port > 65535) {
-        std::cerr << "Port must be between 1 and 65535." << std::endl;
-        return 84;
-    }
-    gui::Server client(ip, port);
-    gui::Gui gui;
+    QString host = argv[2];
+    if (host == "localhost")
+        host = "127.0.0.1";
 
-    if (!client.connectToServer()) {
-        std::cerr << "Failed to connect to server." << std::endl;
-        return 84;
-    }
-    
-    client._graphicsend = 1;
-    while (client._graphicsend != 2) {
-        if (client.hasMessage()) {
-            std::string msg = client.popMessage();
-            if (msg == "WELCOME\n") {
-                client.sendMessage("GRAPHIC\n");
-                client._graphicsend = 2;
-            }
-        }
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    }
-    auto messages = client.popAllMessages();
-    for (const auto &message : messages) {
-        std::string line;
-        std::istringstream stream(message);
-        while (std::getline(stream, line)) {
-            if (!line.empty())
-                client._messageQueue.push(line);
-        }
-    }
-    gui::Game game(client._messageQueue);
+    QCoreApplication a(argc, argv);
 
-    game.traiteMessage();
-    game.afficheMap();
-    while (gui.isOpen() != true) {
-        gui.render();
-    }
-    return 0;
+    TcpClient client;
+    Worker *worker = new Worker;
+
+    QThread *thread = new QThread;
+    worker->moveToThread(thread);
+    thread->start();
+
+    QObject::connect(&client, &TcpClient::newMessage,
+                     worker, &Worker::enqueueMessage);
+    client.connectToServer(host, static_cast<quint16>(std::atoi(argv[4])));
+    return a.exec();
 }

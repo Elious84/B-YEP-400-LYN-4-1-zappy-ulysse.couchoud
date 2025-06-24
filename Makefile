@@ -2,9 +2,8 @@ CC = gcc
 CXX = g++
 
 CFLAGS = -Wall -Wextra -Werror -I./server/inc -I./include/ai
-CXXFLAGS = -Wall -Wextra -Werror -I./include -I./include/gui -std=c++17 -g3 -fPIC
-QTFLAGS = $(shell pkg-config --cflags Qt5Core Qt5Network Qt5Widgets)
-QTLIBS = $(shell pkg-config --libs Qt5Core Qt5Network Qt5Widgets)
+CXXFLAGS = -Wall -Wextra -Werror -I./include -I./include/gui -std=c++11 -g3 -fPIC
+QTFLAGS = `pkg-config --cflags --libs Qt5Widgets Qt5Network` -lGL -lpthread
 
 SERVER_SRCS = server/src/main.c \
               server/src/server.c \
@@ -17,11 +16,10 @@ SERVER_OBJS = $(SERVER_SRCS:.c=.o)
 SERVER_DEPS = $(SERVER_SRCS:.c=.d)
 
 GUI_SRCS = gui/src/main.cpp \
-		   gui/src/SDL.cpp \
-		   gui/src/Map.cpp \
-		   gui/src/Infos.cpp \
-		   gui/src/Server.cpp  \
-		   gui/src/Game.cpp 
+		   gui/src/client.cpp \
+		   gui/src/worker.cpp \
+		   gui/src/moc_worker.cpp  \
+		   gui/src/moc_client.cpp 
 
 GUI_OBJS = $(GUI_SRCS:.cpp=.o)
 GUI_DEPS = $(GUI_SRCS:.cpp=.d)
@@ -44,8 +42,16 @@ zappy_server: $(SERVER_OBJS)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # GUI compilation
-zappy_gui: $(GUI_OBJS)
-	$(CXX) $(CXXFLAGS) $(QTFLAGS) -o $@ $(GUI_OBJS) $(QTLIBS) `sdl2-config --cflags --libs` -lSDL2_image -lSDL2_ttf
+zappy_gui: moc_client.cpp moc_worker.cpp gui
+
+moc_client.cpp: gui/inc/client.hpp
+	moc gui/inc/client.hpp -o gui/src/moc_client.cpp
+
+moc_worker.cpp: gui/inc/worker.hpp
+	moc gui/inc/worker.hpp -o gui/src/moc_worker.cpp
+
+gui: $(GUI_SRCS)
+	$(CXX) $(CXXFLAGS) -o zappy_gui $(GUI_SRCS) $(QTFLAGS)
 
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) $(QTFLAGS) -c $< -o $@

@@ -1,0 +1,101 @@
+/*
+** EPITECH PROJECT, 2024
+** test
+** File description:
+** Parser.hpp
+*/
+
+#pragma once
+
+#include <QString>
+#include <QStringList>
+#include "Includes.hpp"
+
+namespace Game {
+
+    class Team {
+        public:
+            Team(const QString &teamName, int id) : _name(teamName), _id(id) {};
+        private:
+            QString _name;
+            int _id;
+    };
+
+    class Egg {
+        private :
+            int _id;
+            int _x;
+            int _y;
+            int _teamId;
+            bool _isHatched = false;
+        public:
+            Egg(int id = 0, int x = 0, int y = 0, int teamId = 0) :
+                _id(id), _x(x), _y(y), _teamId(teamId) {};
+            bool isHatched() const { return _isHatched; };
+            void setHatched(bool hatched) { _isHatched = hatched; };
+    };
+
+    class Tiles {
+        private :
+            int _food;
+            int _linemate;
+            int _deraumere;
+            int _sibur;
+            int _mendiane;
+            int _phiras;
+            int _thystame;
+            int _x;
+            int _y;
+        public:
+            Tiles(int x = 0, int y = 0) :
+                _x(x), _y(y) {};
+
+            void setItems (int *items)
+            {
+                _food = items[0];
+                _linemate = items[1];
+                _deraumere = items[2];
+                _sibur = items[3];
+                _mendiane = items[4];
+                _phiras = items[5];
+                _thystame = items[6];
+            };
+            int getX() const { return _x; };
+            int getY() const { return _y; };
+            void drawTile() const
+            {
+                printf("Tile at (%d, %d): Food: %d, Linemate: %d, Deraumere: %d, Sibur: %d, Mendiane: %d, Phiras: %d, Thystame: %d\n",
+                       _x, _y, _food, _linemate, _deraumere, _sibur, _mendiane, _phiras, _thystame);
+            };
+    };
+
+    class Map {
+        public:
+            Map(int width = 0, int height = 0)
+                : _width(width), _height(height)
+                {
+                    _tiles.resize(width * height);
+                    for (int i = 0; i < width * height; ++i) {
+                        _tiles[i] = Tiles(i % width, i / width);
+                    }
+                };
+            void drawMap() const {
+                for (auto &tile : _tiles) {
+                    tile.drawTile();
+                }
+            };
+            void setTile(int x, int y, int *items) {
+                for (auto &tile : _tiles) {
+                    if (tile.getX() == x && tile.getY() == y) {
+                        tile.setItems(items);
+                        return;
+                    }
+                }
+            };
+        private:
+            int _width;
+            int _height;
+            std::vector<Tiles> _tiles;      
+    };
+};
+
