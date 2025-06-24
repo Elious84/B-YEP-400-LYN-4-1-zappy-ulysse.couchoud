@@ -13,6 +13,26 @@
 
 namespace Game {
 
+    class Player {
+        public:
+            Player(const QString &name, int id, int level, int x, int y, int teamId) :
+                _name(name), _id(id), _level(level), _x(x), _y(y), _teamId(teamId) {};
+        private:
+            QString _name;
+            int _id;
+            int _level;
+            int _food;
+            int _linemate;
+            int _deraumere;
+            int _sibur;
+            int _mendiane;
+            int _phiras;
+            int _thystame;
+            int _x;
+            int _y;
+            int _teamId;
+    };
+
     class Team {
         public:
             Team(const QString &teamName, int id) : _name(teamName), _id(id) {};

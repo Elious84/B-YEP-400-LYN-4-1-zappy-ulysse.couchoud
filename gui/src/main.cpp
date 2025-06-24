@@ -19,7 +19,7 @@ int main(int argc, char *argv[])
     if (host == "localhost")
         host = "127.0.0.1";
 
-    QCoreApplication a(argc, argv);
+    QApplication a(argc, argv);
 
     TcpClient client;
     Worker *worker = new Worker;

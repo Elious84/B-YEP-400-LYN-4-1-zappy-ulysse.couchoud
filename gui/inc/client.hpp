@@ -5,7 +5,7 @@
 #include <QTcpSocket>
 #include <QHostAddress>
 #include <QDebug>
-#include <QCoreApplication>
+#include <QApplication>
 #include <QQueue>
 #include <QTimer>
 #include <QThread>

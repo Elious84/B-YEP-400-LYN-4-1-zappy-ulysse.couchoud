@@ -42,12 +42,12 @@ zappy_server: $(SERVER_OBJS)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # GUI compilation
-zappy_gui: moc_client.cpp moc_worker.cpp gui
+zappy_gui: gui/src/moc_client.cpp gui/src/moc_worker.cpp gui
 
-moc_client.cpp: gui/inc/client.hpp
+gui/src/moc_client.cpp: gui/inc/client.hpp
 	moc gui/inc/client.hpp -o gui/src/moc_client.cpp
 
-moc_worker.cpp: gui/inc/worker.hpp
+gui/src/moc_worker.cpp: gui/inc/worker.hpp
 	moc gui/inc/worker.hpp -o gui/src/moc_worker.cpp
 
 gui: $(GUI_SRCS)
