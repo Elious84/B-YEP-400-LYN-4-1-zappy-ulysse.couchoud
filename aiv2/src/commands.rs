@@ -34,31 +34,28 @@ pub async fn wait_for_ok(stream: &mut TcpStream, game_state: &mut GameState) -> 
 }
 
 pub async fn forward(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
-    stream.write_all(b"Forward\n").await?;
-    if game_state.is_busy {
-        wait_for_ok_atomic(stream).await?;
-    } else {
+    if game_state.following_broadcast.action == false {
+        stream.write_all(b"Forward\n").await?;
         wait_for_ok(stream, game_state).await?;
+        return Ok(());
     }
     Ok(())
 }
 
 pub async fn right(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
-    stream.write_all(b"Right\n").await?;
-    if game_state.is_busy {
-        wait_for_ok_atomic(stream).await?;
-    } else {
+    if game_state.following_broadcast.action == false {
+        stream.write_all(b"Right\n").await?;
         wait_for_ok(stream, game_state).await?;
+        return Ok(())
     }
     Ok(())
 }
 
 pub async fn left(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
-    stream.write_all(b"Left\n").await?;
-    if game_state.is_busy {
-        wait_for_ok_atomic(stream).await?;
-    } else {
+    if game_state.following_broadcast.action == false {
+        stream.write_all(b"Left\n").await?;
         wait_for_ok(stream, game_state).await?;
+        return Ok(())
     }
     Ok(())
 }
@@ -96,11 +93,10 @@ pub async fn inventory(stream: &mut TcpStream, game_state: &GameState) -> Result
 }
 
 pub async fn broadcast(stream: &mut TcpStream, message: &str, game_state: &mut GameState) -> Result<()> {
-    stream.write_all(format!("Broadcast {}\n", message).as_bytes()).await?;
-    if game_state.is_busy {
-        wait_for_ok_atomic(stream).await?;
-    } else {
+    if game_state.following_broadcast.action == false {
+        stream.write_all(format!("Broadcast {}\n", message).as_bytes()).await?;
         wait_for_ok(stream, game_state).await?;
+        return Ok(())
     }
     Ok(())
 }
@@ -114,80 +110,42 @@ pub async fn connect_nbr(stream: &mut TcpStream, game_state: &GameState) -> Resu
 }
 
 pub async fn fork(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
-    stream.write_all(b"Fork\n").await?;
-    if game_state.is_busy {
-        wait_for_ok_atomic(stream).await?;
-    } else {
+    if game_state.following_broadcast.action == false {
+        stream.write_all(b"Fork\n").await?;
         wait_for_ok(stream, game_state).await?;
+        return Ok(())
     }
     Ok(())
 }
 
 pub async fn eject(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
-    stream.write_all(b"Eject\n").await?;
-    if game_state.is_busy {
-        wait_for_ok_atomic(stream).await?;
-    } else {
+    if game_state.following_broadcast.action == false {
+        stream.write_all(b"Eject\n").await?;
         wait_for_ok(stream, game_state).await?;
+        return Ok(())
     }
     Ok(())
 }
 
 pub async fn take(stream: &mut TcpStream, object: &str, game_state: &mut GameState) -> Result<()> {
-    stream.write_all(format!("Take {}\n", object).as_bytes()).await?;
-    if game_state.is_busy {
-        wait_for_ok_atomic(stream).await?;
-    } else {
+    if game_state.following_broadcast.action == false {
+        stream.write_all(format!("Take {}\n", object).as_bytes()).await?;
         wait_for_ok(stream, game_state).await?;
+        return Ok(())
     }
     Ok(())
 }
 
 pub async fn set(stream: &mut TcpStream, object: &str, game_state: &mut GameState) -> Result<()> {
-    stream.write_all(format!("Set {}\n", object).as_bytes()).await?;
-    if game_state.is_busy {
-        wait_for_ok_atomic(stream).await?;
-    } else {
+    if game_state.following_broadcast.action == false {
+        stream.write_all(format!("Set {}\n", object).as_bytes()).await?;
         wait_for_ok(stream, game_state).await?;
+        return Ok(())
     }
     Ok(())
 }
 
-// pub async fn incantation(stream: &mut TcpStream, game_state: &mut GameState) -> Result<()> {
-//     let mut response = String::new();
-//     let mut reader = BufReader::new(&mut *stream);
-
-//     // Send incantation command
-//     reader.get_mut().write_all(b"Incantation\n").await?;
-
-//     // Read first response ("elevation underway")
-//     reader.read_line(&mut response).await?;
-//     if response.trim() != "Elevation underway" {
-//         if broadcast::find_broadcast(reader.get_mut(), response.trim(), game_state).await == false {
-//             return Err(anyhow::anyhow!("Incantation failed to start. Received: {}", response.trim()));
-//         }
-//     }
-
-//     // Read second response ("Current level: x")
-//     response.clear();
-//     reader.read_line(&mut response).await?;
-//     if !response.trim().starts_with("Current level: ") {
-//         if broadcast::find_broadcast(reader.get_mut(), response.trim(), game_state).await == false {
-//             return Err(anyhow::anyhow!("Incantation failed to start. Received: {}", response.trim()));
-//         }
-//     }
-
-//     Ok(())
-// }
-
 pub async fn incantation(stream: &mut TcpStream, game_state: &mut GameState) -> Result<bool> {
-    if game_state.is_busy {
-        println!("Cannot start incantation: already busy");
-        return Ok(false);
-    }
-    
-    game_state.is_busy = true;
-
     stream.write_all(b"Incantation\n").await?;
     
     let mut response = String::new();
@@ -198,12 +156,10 @@ pub async fn incantation(stream: &mut TcpStream, game_state: &mut GameState) -> 
     
     if response == "ko" {
         println!("Error: Incantation failed to start. Received: ko");
-        game_state.is_busy = false;
         game_state.following_broadcast.action = false;
         return Ok(false);
     } else if response != "Elevation underway" {
         println!("Error: Incantation failed to start. Received: {}", response);
-        game_state.is_busy = false;
         game_state.following_broadcast.action = false;
         return Ok(false);
     }
@@ -217,14 +173,12 @@ pub async fn incantation(stream: &mut TcpStream, game_state: &mut GameState) -> 
     
     if final_response.starts_with("Current level:") {
         println!("Successful incantation: {}", final_response);
-        game_state.is_busy = false;
         game_state.following_broadcast.action = false;
         // Update level after successful incantation
             game_state.level += 1;
         return Ok(true);
     } else {
         println!("Incantation failed: {}", final_response);
-        game_state.is_busy = false;
         game_state.following_broadcast.action = false;
         return Ok(false);
     }

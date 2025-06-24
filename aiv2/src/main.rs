@@ -53,7 +53,6 @@ pub struct GameState {
     pub world_width: i32,
     pub world_height: i32,
     pub level: u32,
-    pub is_busy: bool,
     pub following_broadcast: Following,
     pub inventory: inventory::Inventory,
 }
@@ -65,7 +64,6 @@ impl GameState {
             world_width,
             world_height,
             level: 1,
-            is_busy: false,
             following_broadcast: Following { action: false, level: 0, action_id: 0, started_at: Instant::now() },
             inventory: inventory::Inventory::new(),
         }

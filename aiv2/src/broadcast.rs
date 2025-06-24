@@ -11,9 +11,6 @@ use crate::GameState;
 use crate::commands;
 
 pub async fn go_to_broadcast_atomic(stream: &mut TcpStream, direction: u8, game_state: &mut GameState) -> Result<()> {
-    let was_busy = game_state.is_busy;
-    game_state.is_busy = true;
-
     game_state.following_broadcast.action = true;
 
     match direction {
@@ -60,7 +57,6 @@ pub async fn go_to_broadcast_atomic(stream: &mut TcpStream, direction: u8, game_
             println!("Invalid direction {}", direction);
         }
     }    
-    game_state.is_busy = was_busy;
     Ok(())
 }
 
@@ -85,7 +81,7 @@ pub async fn find_broadcast_simple(message: &str, game_state: &mut GameState) ->
         let direction = caps.get(1).unwrap().as_str().parse::<u8>().unwrap();
         let payload_str = caps.get(2).unwrap().as_str().to_string();
 
-        println!("[BROADCAST] Direction: {}, Payload: {}", direction, payload_str);
+        println!("[FOUND BROADCAST] Direction: {}, Payload: {}", direction, payload_str);
         
         // Parse l'action_id depuis le payload
         let action_re = Regex::new(r"level_(\d+)\|action=(\d+)").unwrap();
@@ -109,15 +105,10 @@ pub async fn find_broadcast_simple(message: &str, game_state: &mut GameState) ->
             if action_id == Some(game_state.following_broadcast.action_id) {
                 println!("Incantation is starting, im now stopping following the broadcast signal");
                 game_state.following_broadcast.action = false;
-                game_state.is_busy = false;
                 return Some((direction, false));
             }
         }
 
-        if game_state.is_busy {
-            println!("Ignoring broadcast - currently busy");
-            return Some((direction, false));
-        }
 
         if direction == 0 {
             println!("Ignoring broadcast from same tile");
@@ -192,7 +183,7 @@ pub async fn find_broadcast_simple(message: &str, game_state: &mut GameState) ->
 
 pub async fn find_broadcast(stream: &mut TcpStream, message: &str, game_state: &mut GameState) -> bool {
     if let Some((direction, should_go)) = find_broadcast_simple(message, game_state).await {
-        if should_go && !game_state.is_busy {
+        if should_go {
             println!("Going to broadcast direction {} immediately", direction);
             if let Err(e) = go_to_broadcast_atomic(stream, direction, game_state).await {
                 println!("Error in go_to_broadcast_atomic: {}", e);

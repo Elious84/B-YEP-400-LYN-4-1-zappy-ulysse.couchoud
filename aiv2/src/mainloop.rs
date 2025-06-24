@@ -107,7 +107,9 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: 
         let mut players_in_tile = count_players_in_tile(&vision.tiles[0]);
 
         if game_state.following_broadcast.action {
+            println!("I AM NOW FOLLOWING A BROADCAST 1");
             wait_for_ok(stream, &mut game_state).await?;
+            println!("I AM NOW FOLLOWING A BROADCAST 2");
             // Check if we need food
         } else if game_state.inventory.food < 15 && vision.tiles.iter().any(|tile| tile.contains("food")) {
             get_resource(stream, &vision, "food", &mut game_state).await?;
