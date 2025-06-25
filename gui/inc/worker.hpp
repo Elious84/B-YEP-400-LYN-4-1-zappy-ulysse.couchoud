@@ -43,6 +43,7 @@ namespace worker {
             void NewTeam(const QString &name);
             void NewEgg(int id, int teamId, int x, int y);
             void NewPlayer(int id, int x, int y, int Orientation, int level, int teamId);
+            void movePlayer(int id, int x, int y, int Orientation);
 
         public slots:
             void processMessages();

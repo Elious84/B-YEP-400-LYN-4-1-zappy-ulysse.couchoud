@@ -67,6 +67,11 @@ void worker::Worker::processMessages()
                 }
             }
         } else if (words[0] == "ppo") {
+            int id = words[1].mid(1).toInt();
+            int x = words[2].toInt();
+            int y = words[3].toInt();
+            int O = words[4].toInt();
+            movePlayer(id, x, y, O);
         } else {
             qDebug() << "Message non traité:" << msg;
         }
@@ -97,4 +102,18 @@ void worker::Worker::NewPlayer(int id, int x, int y, int Orientation, int level,
     auto player = std::make_shared<Game::Player>(id, level, x, y, teamId, static_cast<Game::Direction>(Orientation));
     _players.push_back(player);
     qDebug() << "Nouveau joueur ajouté:" << id << "ID:" << _playerId << "Position:" << x << y << "Équipe ID:" << teamId;
+}
+
+void worker::Worker::movePlayer(int id, int x, int y, int Orientation)
+{
+    for (auto &player : _players) {
+        if (player->getId() == id) {
+            player->setX(x);
+            player->setY(y);
+            player->setOrientation(static_cast<Game::Direction>(Orientation));
+            qDebug() << "Joueur déplacé:" << id << "Nouvelle position:" << x << y;
+            return;
+        }
+    }
+    qDebug() << "Joueur non trouvé pour déplacement:" << id;
 }
