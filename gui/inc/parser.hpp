@@ -24,6 +24,33 @@ namespace Game {
         public:
             Player(int id, int level, int x, int y, int teamId, Direction orientation) :
                 _id(id), _level(level), _x(x), _y(y), _teamId(teamId), _orientation(orientation) {};
+            int getId() const { return _id; };
+            int getLevel() const { return _level; };
+            int getX() const { return _x; };
+            int getY() const { return _y; };
+            int getTeamId() const { return _teamId; };
+            Direction getOrientation() const { return _orientation; };
+            void setX(int x) { _x = x; };
+            void setY(int y) { _y = y; };
+            void setOrientation(Direction orientation) { _orientation = orientation; };
+            void addItem(const QString &itemType, int quantity)
+            {
+                if (itemType == "food") {
+                    _food += quantity;
+                } else if (itemType == "linemate") {
+                    _linemate += quantity;
+                } else if (itemType == "deraumere") {
+                    _deraumere += quantity;
+                } else if (itemType == "sibur") {
+                    _sibur += quantity;
+                } else if (itemType == "mendiane") {
+                    _mendiane += quantity;
+                } else if (itemType == "phiras") {
+                    _phiras += quantity;
+                } else if (itemType == "thystame") {
+                    _thystame += quantity;
+                }
+            };
         private:
             int _id;
             int _level;
