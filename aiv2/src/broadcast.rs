@@ -103,8 +103,10 @@ pub async fn find_broadcast_simple(message: &str, game_state: &mut GameState) ->
 
         if is_incantation_done {
             if action_id == Some(game_state.following_broadcast.action_id) {
-                println!("Incantation is starting, im now stopping following the broadcast signal");
+                println!("Incantation is done, im now stopping following the broadcast signal");
                 game_state.following_broadcast.action = false;
+                game_state.following_broadcast.action_id = 0;
+                game_state.level += 1;
                 return Some((direction, false));
             }
         }

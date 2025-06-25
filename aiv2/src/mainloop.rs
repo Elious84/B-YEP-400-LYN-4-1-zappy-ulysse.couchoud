@@ -1,6 +1,7 @@
 use std::thread::sleep;
 
 use tokio::net::TcpStream;
+use tokio::io::BufReader;
 use anyhow::Result;
 
 use crate::commands;
@@ -8,6 +9,7 @@ use crate::vision::Vision;
 use crate::GameState;
 use crate::Args;
 
+use crate::broadcast;
 use crate::commands::wait_for_ok;
 use rand::Rng;
 
@@ -105,6 +107,11 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: 
 
         // Count players in current tile
         let mut players_in_tile = count_players_in_tile(&vision.tiles[0]);
+
+        // let mut reader = BufReader::new(&mut *stream);
+        // if !broadcast::find_broadcast(reader.get_mut(), response.trim(), &mut game_state).await {
+        //     println!("EXPECTED BROADCAST BUT GOT: {}", response.trim());
+        // }
 
         if game_state.following_broadcast.action {
             println!("I AM NOW FOLLOWING A BROADCAST 1");

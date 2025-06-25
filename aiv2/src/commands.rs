@@ -26,6 +26,11 @@ pub async fn wait_for_ok(stream: &mut TcpStream, game_state: &mut GameState) -> 
     reader.read_line(&mut response).await?;
     
     if response.trim() != "ok" {
+        if response.trim() == "Elevation underway" {
+            game_state.following_broadcast.action = false;
+            game_state.following_broadcast.action_id = 0;
+            return Ok(());
+        }
         if !broadcast::find_broadcast(reader.get_mut(), response.trim(), game_state).await {
             println!("Warning: Expected 'ok' or valid broadcast but got: {}", response.trim());
         }
@@ -70,7 +75,6 @@ pub async fn look(stream: &mut TcpStream, game_state: &mut GameState) -> Result<
     // println!("Called Look, server responded with: {}", response);
 
     while !response.trim().starts_with("[") {
-        broadcast::find_broadcast(reader.get_mut(), response.trim(), game_state).await;
         let mut next_response = String::new();
         reader.read_line(&mut next_response).await?;
         response = next_response;
@@ -95,7 +99,7 @@ pub async fn inventory(stream: &mut TcpStream, game_state: &GameState) -> Result
 pub async fn broadcast(stream: &mut TcpStream, message: &str, game_state: &mut GameState) -> Result<()> {
     if game_state.following_broadcast.action == false {
         stream.write_all(format!("Broadcast {}\n", message).as_bytes()).await?;
-        wait_for_ok(stream, game_state).await?;
+        wait_for_ok_atomic(stream).await?;
         return Ok(())
     }
     Ok(())
@@ -175,7 +179,7 @@ pub async fn incantation(stream: &mut TcpStream, game_state: &mut GameState) -> 
         println!("Successful incantation: {}", final_response);
         game_state.following_broadcast.action = false;
         // Update level after successful incantation
-            game_state.level += 1;
+        game_state.level += 1;
         return Ok(true);
     } else {
         println!("Incantation failed: {}", final_response);
