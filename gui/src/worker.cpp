@@ -14,7 +14,7 @@ worker::Worker::Worker(QObject *parent) : QObject(parent)
     _timer = new QTimer(this);
     connect(_timer, &QTimer::timeout, this, &Worker::processMessages);
     _timer->start(100);
-    _board = std::make_shared<BoardWidget>(10);
+    _board = std::make_shared<BoardWidget>(_map->getWidth(), _map->getHeight());
 }
 
 void worker::Worker::enqueueMessage(const QString &msg)

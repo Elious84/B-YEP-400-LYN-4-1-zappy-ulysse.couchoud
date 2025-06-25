@@ -10,7 +10,7 @@
 worker::BoardWidget::BoardWidget(int size, QWidget *parent)
     : QWidget(parent), _boardSize(size)
 {
-    setFixedSize(400, 400);
+    setFixedSize(1920, 1080);
     setWindowTitle("Board Widget");
     
     // Show the window when constructed
@@ -29,13 +29,11 @@ void worker::BoardWidget::paintEvent(QPaintEvent *event)
 
     QPainter painter(this);
     
-    // Fill background with black
     painter.fillRect(rect(), Qt::black);
     
     // Calculate square size based on widget size
     int squareSize = qMin(width(), height()) / _boardSize;
     
-    // Calculate offset to center the board
     int offsetX = (width() - (_boardSize * squareSize)) / 2;
     int offsetY = (height() - (_boardSize * squareSize)) / 2;
     
