@@ -72,6 +72,17 @@ void worker::Worker::processMessages()
             int y = words[3].toInt();
             int O = words[4].toInt();
             movePlayer(id, x, y, O);
+        } else if (words[0] == "plv") {
+            int id = words[1].mid(1).toInt();
+            int level = words[2].toInt();
+            for (auto &player : _players) {
+                if (player->getId() == id) {
+                    player->setLevel(level);
+                    qDebug() << "Niveau du joueur mis à jour:" << id << "Niveau:" << level;
+                    return;
+                }
+            }
+            qDebug() << "Joueur non trouvé pour mise à jour du niveau:" << id;
         } else {
             qDebug() << "Message non traité:" << msg;
         }
