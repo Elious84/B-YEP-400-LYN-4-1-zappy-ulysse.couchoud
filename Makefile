@@ -18,8 +18,9 @@ SERVER_DEPS = $(SERVER_SRCS:.c=.d)
 GUI_SRCS = gui/src/main.cpp \
 		   gui/src/client.cpp \
 		   gui/src/worker.cpp \
+		   gui/src/window.cpp \
 		   gui/src/moc_worker.cpp  \
-		   gui/src/moc_client.cpp 
+		   gui/src/moc_client.cpp
 
 GUI_OBJS = $(GUI_SRCS:.cpp=.o)
 GUI_DEPS = $(GUI_SRCS:.cpp=.d)

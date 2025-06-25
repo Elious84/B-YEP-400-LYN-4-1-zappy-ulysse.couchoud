@@ -9,20 +9,21 @@
 #include <QDebug>
 #include <QTimer>
 
-Worker::Worker(QObject *parent) : QObject(parent)
+worker::Worker::Worker(QObject *parent) : QObject(parent)
 {
     QTimer *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, &Worker::processMessages);
     timer->start(100);
+    _board = std::make_shared<BoardWidget>(10);
 }
 
-void Worker::enqueueMessage(const QString &msg)
+void worker::Worker::enqueueMessage(const QString &msg)
 {
     QMutexLocker lock(&mutex);
     queue.enqueue(msg);
 }
 
-void Worker::processMessages()
+void worker::Worker::processMessages()
 {
     QMutexLocker lock(&mutex);
     if (!queue.isEmpty()) {
@@ -60,7 +61,7 @@ void Worker::processMessages()
     }
 }
 
-void Worker::NewTeam(const QString &name)
+void worker::Worker::NewTeam(const QString &name)
 {
     _nombreTeams++;
     auto team = std::make_shared<Game::Team>(name, _nombreTeams);
@@ -68,7 +69,7 @@ void Worker::NewTeam(const QString &name)
     qDebug() << "Nouvelle équipe ajoutée:" << name << "ID:" << _nombreTeams;
 }
 
-void Worker::NewEgg(int id, int teamId, int x, int y)
+void worker::Worker::NewEgg(int id, int teamId, int x, int y)
 {
     auto egg = std::make_shared<Game::Egg>(id, x, y, teamId);
     _nombreEggs++;

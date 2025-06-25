@@ -41,3 +41,10 @@
 #include <queue>
 #include <mutex>
 #include <netdb.h>
+#include <QWidget>
+#include <QtWidgets/QApplication>
+#include <QtWidgets/QWidget>
+#include <QtGui/QPainter>
+#include <QtGui/QPaintEvent>
+#include <QtCore/QObject>
+#include <QtCore/QTextStream>

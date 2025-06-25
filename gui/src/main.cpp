@@ -22,14 +22,14 @@ int main(int argc, char *argv[])
     QApplication a(argc, argv);
 
     TcpClient client;
-    Worker *worker = new Worker;
+    worker::Worker *worker = new worker::Worker;
 
     QThread *thread = new QThread;
     worker->moveToThread(thread);
     thread->start();
 
     QObject::connect(&client, &TcpClient::newMessage,
-                     worker, &Worker::enqueueMessage);
+                     worker, &worker::Worker::enqueueMessage);
     client.connectToServer(host, static_cast<quint16>(std::atoi(argv[4])));
     return a.exec();
 }
