@@ -9,6 +9,7 @@
 #define WORKER_H
 
 #include <QObject>
+#include <QStringList>
 #include <QQueue>
 #include <QMutex>
 #include "parser.hpp"
@@ -47,8 +48,9 @@ namespace worker {
             void processMessages();
 
         private:
-            QQueue<QString> queue;
-            QMutex mutex;
+            QQueue<QString> _queue;
+            QTimer *_timer;
+            QMutex _mutex;
             std::shared_ptr<Game::Map> _map;
             std::vector<std::shared_ptr<Game::Team>> _teams;
             int _nombreTeams = 0;
@@ -58,6 +60,7 @@ namespace worker {
             std::shared_ptr<BoardWidget> _board;
             int _playerId = 0;
             std::vector<std::shared_ptr<Game::Player>> _players;
+            QStringList _messages;
     };
 };
 

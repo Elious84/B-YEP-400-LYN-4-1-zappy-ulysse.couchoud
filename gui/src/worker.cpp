@@ -11,23 +11,24 @@
 
 worker::Worker::Worker(QObject *parent) : QObject(parent)
 {
-    QTimer *timer = new QTimer(this);
-    connect(timer, &QTimer::timeout, this, &Worker::processMessages);
-    timer->start(100);
+    _timer = new QTimer(this);
+    connect(_timer, &QTimer::timeout, this, &Worker::processMessages);
+    _timer->start(100);
     _board = std::make_shared<BoardWidget>(10);
 }
 
 void worker::Worker::enqueueMessage(const QString &msg)
 {
-    QMutexLocker lock(&mutex);
-    queue.enqueue(msg);
+    QMutexLocker lock(&_mutex);
+    _queue.enqueue(msg);
 }
 
 void worker::Worker::processMessages()
 {
-    QMutexLocker lock(&mutex);
-    if (!queue.isEmpty()) {
-        QString msg = queue.dequeue();
+    QMutexLocker lock(&_mutex);
+    if (!_queue.isEmpty()) {
+        QString msg = _queue.dequeue();
+        _messages.push_back(msg);
         QStringList words = msg.split(" ");
 
         if (words.isEmpty()) {
