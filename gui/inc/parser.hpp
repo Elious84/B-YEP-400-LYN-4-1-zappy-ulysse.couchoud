@@ -13,29 +13,38 @@
 
 namespace Game {
 
+    enum class Direction {
+        NORTH = 0,
+        EAST,
+        SOUTH,
+        WEST
+    };
+
     class Player {
         public:
-            Player(const QString &name, int id, int level, int x, int y, int teamId) :
-                _name(name), _id(id), _level(level), _x(x), _y(y), _teamId(teamId) {};
+            Player(int id, int level, int x, int y, int teamId, Direction orientation) :
+                _id(id), _level(level), _x(x), _y(y), _teamId(teamId), _orientation(orientation) {};
         private:
-            QString _name;
             int _id;
             int _level;
-            int _food;
-            int _linemate;
-            int _deraumere;
-            int _sibur;
-            int _mendiane;
-            int _phiras;
-            int _thystame;
             int _x;
             int _y;
             int _teamId;
+            Direction _orientation;
+            int _food = 0;
+            int _linemate = 0;
+            int _deraumere = 0;
+            int _sibur = 0;
+            int _mendiane = 0;
+            int _phiras = 0;
+            int _thystame = 0;
     };
 
     class Team {
         public:
             Team(const QString &teamName, int id) : _name(teamName), _id(id) {};
+            QString getName() const { return _name; };
+            int getId() const { return _id; };
         private:
             QString _name;
             int _id;
@@ -112,6 +121,8 @@ namespace Game {
                     }
                 }
             };
+            int getWidth() const { return _width; };
+            int getHeight() const { return _height; };
         private:
             int _width;
             int _height;

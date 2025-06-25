@@ -53,6 +53,19 @@ void worker::Worker::processMessages()
             NewEgg(words[1].mid(1).toInt(), words[2].mid(1).toInt(), words[3].toInt(), words[4].toInt());
         } else if (words[0] == "sgt") {
             _sgt = words[1].toInt();
+        } else if (words[0] == "pnw") {
+            int id = words[1].mid(1).toInt();
+            int x = words[2].toInt();
+            int y = words[3].toInt();
+            int O = words[4].toInt();
+            int level = words[5].toInt();
+            for (auto &team : _teams) {
+                if (team->getName() == words[6]) {
+                    NewPlayer(id, x, y, O, level, team->getId());
+                    return;
+                }
+            }
+        } else if (words[0] == "ppo") {
         } else {
             qDebug() << "Message non traité:" << msg;
         }
@@ -75,4 +88,12 @@ void worker::Worker::NewEgg(int id, int teamId, int x, int y)
     _nombreEggs++;
     _eggs.push_back(egg);
     qDebug() << "Nouvel œuf ajouté: ID:" << id << "Position:" << x << y << "Équipe ID:" << teamId;
-};
+}
+
+void worker::Worker::NewPlayer(int id, int x, int y, int Orientation, int level, int teamId)
+{
+    _playerId++;
+    auto player = std::make_shared<Game::Player>(id, level, x, y, teamId, static_cast<Game::Direction>(Orientation));
+    _players.push_back(player);
+    qDebug() << "Nouveau joueur ajouté:" << id << "ID:" << _playerId << "Position:" << x << y << "Équipe ID:" << teamId;
+}

@@ -41,6 +41,7 @@ namespace worker {
             void enqueueMessage(const QString &msg);
             void NewTeam(const QString &name);
             void NewEgg(int id, int teamId, int x, int y);
+            void NewPlayer(int id, int x, int y, int Orientation, int level, int teamId);
 
         public slots:
             void processMessages();
@@ -55,6 +56,8 @@ namespace worker {
             std::vector<std::shared_ptr<Game::Egg>> _eggs;
             int _sgt = 0;
             std::shared_ptr<BoardWidget> _board;
+            int _playerId = 0;
+            std::vector<std::shared_ptr<Game::Player>> _players;
     };
 };
 

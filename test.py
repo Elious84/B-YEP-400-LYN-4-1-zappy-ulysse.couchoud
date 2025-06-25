@@ -23,4 +23,4 @@ proxy.listen(5)
 print("Proxy TCP en attente...")
 while True:
     client, addr = proxy.accept()
-    threading.Thread(target=handle_client, args=(client, "127.0.0.1", 2020)).start()  # 5678 = port du vrai serveur
+    threading.Thread(target=handle_client, args=(client, "127.0.0.1", 5678)).start()  # 5678 = port du vrai serveur
