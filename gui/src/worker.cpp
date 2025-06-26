@@ -33,7 +33,7 @@ void worker::Worker::processMessages()
             return;
         } else if (words[0] == "msz") {
             _map = std::make_shared<Game::Map>(words[1].toInt(), words[2].toInt());
-            _board = std::make_shared<BoardWidget>(_map->getWidth(), _map->getHeight());
+            _board = std::make_shared<BoardWidget>(_map->getWidth(), _map->getHeight(), _map);
         } else if (words[0] == "bct") {
             Bct(words);
         } else if (words[0] == "tna") {

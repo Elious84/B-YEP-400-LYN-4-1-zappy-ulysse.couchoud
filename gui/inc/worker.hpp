@@ -26,7 +26,7 @@ namespace worker {
         Q_OBJECT
 
         public:
-            explicit BoardWidget(int xsize = 10, int ysize = 10, QWidget *parent = nullptr);
+            explicit BoardWidget(int xsize, int ysize, std::shared_ptr<Game::Map> map, QWidget *parent = nullptr);
             ~BoardWidget() = default;
 
         protected:

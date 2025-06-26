@@ -7,12 +7,11 @@
 
 #include "../inc/worker.hpp"
 
-worker::BoardWidget::BoardWidget(int xsize, int ysize, Game::Map map, QWidget *parent)
-    : QWidget(parent), _xSize(xsize), _ySize(ysize)
+worker::BoardWidget::BoardWidget(int xsize, int ysize, std::shared_ptr<Game::Map> map, QWidget *parent)
+    : QWidget(parent), _xSize(xsize), _ySize(ysize), _map(map)
 {
     setFixedSize(1920, 1080);
     setWindowTitle("Board Widget");
-    _map = std::make_shared<Game::Map>(map);
     show();
 }
 
