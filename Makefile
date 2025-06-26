@@ -19,6 +19,7 @@ GUI_SRCS = gui/src/main.cpp \
 		   gui/src/client.cpp \
 		   gui/src/worker.cpp \
 		   gui/src/window.cpp \
+		   gui/src/protocol.cpp \
 		   gui/src/moc_worker.cpp  \
 		   gui/src/moc_client.cpp
 

@@ -30,6 +30,7 @@ namespace Game {
             int getY() const { return _y; };
             int getTeamId() const { return _teamId; };
             Direction getOrientation() const { return _orientation; };
+            void setLevel(int level) { _level = level; };
             void setX(int x) { _x = x; };
             void setY(int y) { _y = y; };
             void setOrientation(Direction orientation) { _orientation = orientation; };

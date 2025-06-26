@@ -6,8 +6,6 @@
 */
 
 #include "../inc/worker.hpp"
-#include <QDebug>
-#include <QTimer>
 
 worker::Worker::Worker(QObject *parent) : QObject(parent)
 {
@@ -37,17 +35,7 @@ void worker::Worker::processMessages()
             _map = std::make_shared<Game::Map>(words[1].toInt(), words[2].toInt());
             _board = std::make_shared<BoardWidget>(_map->getWidth(), _map->getHeight());
         } else if (words[0] == "bct") {
-            if (!_map) {
-                qDebug() << "Map non initialisée avant bct.";
-                return;
-            }
-            int x = words[1].toInt();
-            int y = words[2].toInt();
-            int items[7];
-            for (int i = 0; i < 7; ++i) {
-                items[i] = words[i + 3].toInt();
-            }
-            _map->setTile(x, y, items);
+            Bct(words);
         } else if (words[0] == "tna") {
             NewTeam(words[1]);
         } else if (words[0] == "enw") {
@@ -55,23 +43,11 @@ void worker::Worker::processMessages()
         } else if (words[0] == "sgt") {
             _sgt = words[1].toInt();
         } else if (words[0] == "pnw") {
-            int id = words[1].mid(1).toInt();
-            int x = words[2].toInt();
-            int y = words[3].toInt();
-            int O = words[4].toInt();
-            int level = words[5].toInt();
-            for (auto &team : _teams) {
-                if (team->getName() == words[6]) {
-                    NewPlayer(id, x, y, O, level, team->getId());
-                    return;
-                }
-            }
+            Pnw(words);
         } else if (words[0] == "ppo") {
-            int id = words[1].mid(1).toInt();
-            int x = words[2].toInt();
-            int y = words[3].toInt();
-            int O = words[4].toInt();
-            movePlayer(id, x, y, O);
+            Ppo(words);
+        } else if (words[0] == "plv") {
+            Plv(words);
         } else {
             qDebug() << "Message non traité:" << msg;
         }
