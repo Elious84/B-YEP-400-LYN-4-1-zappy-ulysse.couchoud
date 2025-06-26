@@ -83,6 +83,8 @@ void worker::Worker::processMessages()
                 }
             }
             qDebug() << "Joueur non trouvé pour mise à jour du niveau:" << id;
+        } else if (words[0] == "pdi") {
+            int id = words[1].mid(1).toInt();
         } else {
             qDebug() << "Message non traité:" << msg;
         }
