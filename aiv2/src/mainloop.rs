@@ -963,7 +963,7 @@ async fn get_resource(stream: &mut TcpStream, vision: &Vision, resource: &str, g
 pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: &Args) -> Result<()> {
     // Fork and create a fork if nodup is not set
     if !args.nodup {
-        for _ in 0..1 {
+        for _ in 0..3 {
             commands::fork(stream, &mut game_state).await?;
             crate::fork::create_fork(stream, args).await?;
         }

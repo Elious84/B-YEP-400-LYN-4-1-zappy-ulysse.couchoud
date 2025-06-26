@@ -118,46 +118,46 @@ pub async fn find_broadcast_simple(message: &str, game_state: &mut GameState) ->
         }
 
         if let Some(lvl) = level {
+            if game_state.following_broadcast.action_id == 0 {
+                game_state.following_broadcast.action_id = action_id.unwrap();
+            } else if game_state.following_broadcast.action_id != action_id.unwrap() {
+                println!("This broadcast doesn't match the broadcast that i am currently following : {} /= {}", game_state.following_broadcast.action_id, action_id.unwrap());
+                return Some((direction, false));
+            }
             match lvl {
                 2 => {
                     if game_state.level == 2 {
                         println!("A player can go to level 3, and I'm level {}", game_state.level);
-                        game_state.following_broadcast.action_id = action_id.unwrap();
                         return Some((direction, true));
                     }
                 },
                 3 => {
                     if game_state.level == 3 {
                         println!("A player can go to level 4, and I'm level {}", game_state.level);
-                        game_state.following_broadcast.action_id = action_id.unwrap();
                         return Some((direction, true));
                     }
                 },
                 4 => {
                     if game_state.level == 4 {
                         println!("A player can go to level 5, and I'm level {}", game_state.level);
-                        game_state.following_broadcast.action_id = action_id.unwrap();
                         return Some((direction, true));
                     }
                 },
                 5 => {
                     if game_state.level == 5 {
                         println!("A player can go to level 6, and I'm level {}", game_state.level);
-                        game_state.following_broadcast.action_id = action_id.unwrap();
                         return Some((direction, true));
                     }
                 },
                 6 => {
                     if game_state.level == 6 {
                         println!("A player can go to level 7, and I'm level {}", game_state.level);
-                        game_state.following_broadcast.action_id = action_id.unwrap();
                         return Some((direction, true));
                     }
                 },
                 7 => {
                     if game_state.level == 7 {
                         println!("A player can go to level 8, and I'm level {}", game_state.level);
-                        game_state.following_broadcast.action_id = action_id.unwrap();
                         return Some((direction, true));
                     }
                 },
