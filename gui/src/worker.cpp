@@ -48,11 +48,35 @@ void worker::Worker::processMessages()
             Ppo(words);
         } else if (words[0] == "plv") {
             Plv(words);
+        } else if (words[0] == "pin") {
+            Pin(words);
+        } else if (words[0] == "pex") {
+            Pex(words);
+        } else if (words[0] == "pbc") {
+            Pbc(words);
+        } else if (words[0] == "pie") {
+            Pie(words);
+        } else if (words[0] == "pic") {
+            Pic(words);
+        } else if (words[0] == "pfk") {
+            Pfk(words);
+        } else if (words[0] == "pdr") {
+            Pdr(words);
+        } else if (words[0] == "pgt") {
+            Pgt(words);
+        } else if (words[0] == "pdi") {
+            Pdi(words);
+        } else if (words[0] == "ebo") {
+            Ebo(words);
+        } else if (words[0] == "edi") {
+            Edi(words);
+        } else if (words[0] == "sst") {
+            Sst(words);
+        } else if (words[0] == "seg") {
+            Seg(words);
         } else {
             qDebug() << "Message non traité:" << msg;
         }
-    // } else {
-    //     _map->drawMap();
     }
 }
 

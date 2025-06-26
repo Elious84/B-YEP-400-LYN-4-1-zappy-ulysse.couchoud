@@ -59,6 +59,19 @@ namespace worker {
             void Plv(QStringList words);
             void Ppo(QStringList words);
             void Pnw(QStringList words);
+            void Pin(QStringList words);
+            void Pex(QStringList words);
+            void Pbc(QStringList words);
+            void Pie(QStringList words);
+            void Pic(QStringList words);
+            void Pfk(QStringList words);
+            void Pdr(QStringList words);
+            void Pgt(QStringList words);
+            void Pdi(QStringList words);
+            void Ebo(QStringList words);
+            void Edi(QStringList words);
+            void Sst(QStringList words);
+            void Seg(QStringList words);
 
         public slots:
             void processMessages();

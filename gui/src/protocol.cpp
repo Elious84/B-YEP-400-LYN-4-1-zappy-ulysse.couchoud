@@ -64,3 +64,97 @@ void worker::Worker::Bct(QStringList words)
     }
     _map->setTile(x, y, items);
 }
+
+void worker::Worker::Pin(QStringList words)
+{
+    int id = words[1].mid(1).toInt();
+    int food = words[4].toInt();
+    int linemate = words[5].toInt();
+    int deraumere = words[6].toInt();
+    int sibur = words[7].toInt();
+    int mendiane = words[8].toInt();
+    int phiras = words[9].toInt();
+    int thystame = words[10].toInt();
+
+    for (auto &player : _players) {
+        if (player->getId() == id) {
+            player->addItem("food", food);
+            player->addItem("linemate", linemate);
+            player->addItem("deraumere", deraumere);
+            player->addItem("sibur", sibur);
+            player->addItem("mendiane", mendiane);
+            player->addItem("phiras", phiras);
+            player->addItem("thystame", thystame);
+            qDebug() << "Inventaire du joueur mis à jour:" << id;
+            return;
+        }
+    }
+    qDebug() << "Joueur non trouvé pour mise à jour de l'inventaire:" << id;
+}
+
+void worker::Worker::Pex(QStringList words)
+{
+    int id = words[1].mid(1).toInt();
+
+    qDebug << "Joueur expulse:" << id;
+}
+
+void worker::Worker::Pbc(QStringList words)
+{
+    int id = words[1].mid(1).toInt();
+    QString message = words[2];
+
+    qDebug() << "Joueur :" << id << " Broadcast :" << message;
+    //implementation visualisation broadcast
+}
+
+void worker::Worker::Pie(QStringList words)
+{
+
+}
+
+void worker::Worker::Pic(QStringList words)
+{
+
+}
+
+void worker::Worker::Pfk(QStringList words)
+{
+
+}
+
+void worker::Worker::Pdr(QStringList words)
+{
+
+}
+
+void worker::Worker::Pgt(QStringList words)
+{
+
+}
+
+void worker::Worker::Pdi(QStringList words)
+{
+
+}
+
+void worker::Worker::Ebo(QStringList words)
+{
+
+}
+
+void worker::Worker::Edi(QStringList words)
+{
+
+}
+
+void worker::Worker::Sst(QStringList words)
+{
+
+}
+
+void worker::Worker::Seg(QStringList words)
+{
+
+}
+
