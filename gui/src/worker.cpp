@@ -14,7 +14,6 @@ worker::Worker::Worker(QObject *parent) : QObject(parent)
     _timer = new QTimer(this);
     connect(_timer, &QTimer::timeout, this, &Worker::processMessages);
     _timer->start(100);
-    _board = std::make_shared<BoardWidget>(10);
 }
 
 void worker::Worker::enqueueMessage(const QString &msg)
@@ -36,6 +35,7 @@ void worker::Worker::processMessages()
             return;
         } else if (words[0] == "msz") {
             _map = std::make_shared<Game::Map>(words[1].toInt(), words[2].toInt());
+            _board = std::make_shared<BoardWidget>(_map->getWidth(), _map->getHeight());
         } else if (words[0] == "bct") {
             if (!_map) {
                 qDebug() << "Map non initialisée avant bct.";
@@ -83,8 +83,6 @@ void worker::Worker::processMessages()
                 }
             }
             qDebug() << "Joueur non trouvé pour mise à jour du niveau:" << id;
-        } else if (words[0] == "pdi") {
-            int id = words[1].mid(1).toInt();
         } else {
             qDebug() << "Message non traité:" << msg;
         }

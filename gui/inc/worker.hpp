@@ -24,14 +24,16 @@ namespace worker {
         Q_OBJECT
 
         public:
-            explicit BoardWidget(int size = 8, QWidget *parent = nullptr);
+            explicit BoardWidget(int xsize = 10, int ysize = 10, QWidget *parent = nullptr);
             ~BoardWidget() = default;
 
         protected:
             void paintEvent(QPaintEvent *event) override;
 
         private:
-            int _boardSize;
+            int _xSize;
+            int _ySize;
+            std::shared_ptr<Game::Map> _map;
     };
 
     class Worker : public QObject

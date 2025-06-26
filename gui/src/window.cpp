@@ -7,44 +7,33 @@
 
 #include "../inc/worker.hpp"
 
-worker::BoardWidget::BoardWidget(int size, QWidget *parent)
-    : QWidget(parent), _boardSize(size)
+worker::BoardWidget::BoardWidget(int xsize, int ysize, QWidget *parent)
+    : QWidget(parent), _xSize(xsize), _ySize(ysize)
 {
-    setFixedSize(400, 400);
+    setFixedSize(1920, 1080);
     setWindowTitle("Board Widget");
-    
-    // Show the window when constructed
     show();
-    
-    // Optional: Raise the window to front
-    // raise();
-    // activateWindow();
 }
 
 void worker::BoardWidget::paintEvent(QPaintEvent *event)
 {
     Q_UNUSED(event);
-    
-    std::cout << "Paint event laucnched" << std::endl;
-
     QPainter painter(this);
-    
-    // Fill background with black
+
     painter.fillRect(rect(), Qt::black);
-    
-    // Calculate square size based on widget size
-    int squareSize = qMin(width(), height()) / _boardSize;
-    
-    // Calculate offset to center the board
-    int offsetX = (width() - (_boardSize * squareSize)) / 2;
-    int offsetY = (height() - (_boardSize * squareSize)) / 2;
-    
-    // Draw white squares
+
+    // Calcul de la taille d'une case
+    int squareSize = qMin(width() / _xSize, height() / _ySize);
+
+    // Alignement à gauche
+    int offsetX = 0;
+    int offsetY = (height() - (_ySize * squareSize)) / 2;  // Centrage vertical
+
     painter.setBrush(Qt::white);
-    painter.setPen(Qt::black);  // Black border around squares
-    
-    for (int row = 0; row < _boardSize; ++row) {
-        for (int col = 0; col < _boardSize; ++col) {
+    painter.setPen(Qt::black);
+
+    for (int row = 0; row < _ySize; ++row) {
+        for (int col = 0; col < _xSize; ++col) {
             int x = offsetX + col * squareSize;
             int y = offsetY + row * squareSize;
             painter.drawRect(x, y, squareSize, squareSize);
