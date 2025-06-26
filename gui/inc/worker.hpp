@@ -12,6 +12,8 @@
 #include <QStringList>
 #include <QQueue>
 #include <QMutex>
+#include <QDebug>
+#include <QTimer>
 #include "parser.hpp"
 #include "Includes.hpp"
 
@@ -41,11 +43,22 @@ namespace worker {
         Q_OBJECT
         public:
             explicit Worker(QObject *parent = nullptr);
+            ~Worker() override {
+                _map.reset();
+                _board.reset();
+                _players.clear();
+                _eggs.clear();
+                _teams.clear();
+            };
             void enqueueMessage(const QString &msg);
             void NewTeam(const QString &name);
             void NewEgg(int id, int teamId, int x, int y);
             void NewPlayer(int id, int x, int y, int Orientation, int level, int teamId);
             void movePlayer(int id, int x, int y, int Orientation);
+            void Bct(QStringList words);
+            void Plv(QStringList words);
+            void Ppo(QStringList words);
+            void Pnw(QStringList words);
 
         public slots:
             void processMessages();
