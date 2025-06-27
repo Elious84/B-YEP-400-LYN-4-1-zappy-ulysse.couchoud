@@ -19,7 +19,7 @@ void worker::Worker::Plv(QStringList words)
             return;
         }
     }
-    qDebug() << "Joueur non trouvé pour mise à jour du niveau:" << id;
+    qDebug() << "Joueur non trouve pour mise à jour du niveau:" << id;
 }
 
 void worker::Worker::Ppo(QStringList words)
@@ -44,7 +44,7 @@ void worker::Worker::Pnw(QStringList words)
     for (auto &team : _teams) {
         if (team->getName() == words[6]) {
             NewPlayer(id, x, y, O, level, team->getId());
-            qDebug() << "Nouveau joueur ajouté:" << id << "Position:" << x << y << "Orientation:" << O << "Niveau:" << level << "Équipe:" << team->getName();
+            qDebug() << "Nouveau joueur ajoute:" << id << "Position:" << x << y << "Orientation:" << O << "Niveau:" << level << "equipe:" << team->getName();
             return;
         }
     }
@@ -53,7 +53,7 @@ void worker::Worker::Pnw(QStringList words)
 void worker::Worker::Bct(QStringList words)
 {
     if (!_map) {
-        qDebug() << "Map non initialisée avant bct.";
+        qDebug() << "Map non initialisee avant bct.";
         return;
     }
     int x = words[1].toInt();
@@ -89,14 +89,14 @@ void worker::Worker::Pin(QStringList words)
             return;
         }
     }
-    qDebug() << "Joueur non trouvé pour mise à jour de l'inventaire:" << id;
+    qDebug() << "Joueur non trouve pour mise à jour de l'inventaire:" << id;
 }
 
 void worker::Worker::Pex(QStringList words)
 {
     int id = words[1].mid(1).toInt();
 
-    qDebug << "Joueur expulse:" << id;
+    qDebug() << "Joueur expulse:" << id;
 }
 
 void worker::Worker::Pbc(QStringList words)
@@ -105,56 +105,121 @@ void worker::Worker::Pbc(QStringList words)
     QString message = words[2];
 
     qDebug() << "Joueur :" << id << " Broadcast :" << message;
-    //implementation visualisation broadcast
-}
-
-void worker::Worker::Pie(QStringList words)
-{
-
+    // implementation visualisation broadcast
 }
 
 void worker::Worker::Pic(QStringList words)
 {
+    qDebug() << "Incantation de la case :" << words[1] << words[2];
+    // implementation visualisation incantation
+}
 
+void worker::Worker::Pie(QStringList words)
+{
+    qDebug() << "Incantation finie pour la case :" << words[1] << words[2];
+    // implementation fin incantation
 }
 
 void worker::Worker::Pfk(QStringList words)
 {
-
+    qDebug() << "Oeuf lache par joueur :" << words[1].mid(1).toInt();
 }
 
 void worker::Worker::Pdr(QStringList words)
 {
+    int id = words[1].mid(1).toInt();
+    int ressource = words[2].toInt();
 
+    if (ressource == 0) {
+        qDebug() << "Joueur : " << id << " a depose de Food.";
+    } else if (ressource == 1) {
+        qDebug() << "Joueur : " << id << " a depose de Linemate.";
+    } else if (ressource == 2) {
+        qDebug() << "Joueur : " << id << " a depose de Deraumere.";
+    } else if (ressource == 3) {
+        qDebug() << "Joueur : " << id << " a depose de Sibur.";
+    } else if (ressource == 4) {
+        qDebug() << "Joueur : " << id << " a depose de Mendiane.";
+    } else if (ressource == 5) {
+        qDebug() << "Joueur : " << id << " a depose de Phiras.";
+    } else if (ressource == 6) {
+        qDebug() << "Joueur : " << id << " a depose de Thystame.";
+    } else {
+        qDebug() << "Ressource inconnue deposee par le joueur :" << id;
+    }
 }
 
 void worker::Worker::Pgt(QStringList words)
 {
+    int id = words[1].mid(1).toInt();
+    int ressource = words[2].toInt();
 
+    if (ressource == 0) {
+        qDebug() << "Joueur : " << id << " a collecte de Food.";
+    } else if (ressource == 1) {
+        qDebug() << "Joueur : " << id << " a collecte de Linemate.";
+    } else if (ressource == 2) {
+        qDebug() << "Joueur : " << id << " a collecte de Deraumere.";
+    } else if (ressource == 3) {
+        qDebug() << "Joueur : " << id << " a collecte de Sibur.";
+    } else if (ressource == 4) {
+        qDebug() << "Joueur : " << id << " a collecte de Mendiane.";
+    } else if (ressource == 5) {
+        qDebug() << "Joueur : " << id << " a collecte de Phiras.";
+    } else if (ressource == 6) {
+        qDebug() << "Joueur : " << id << " a collecte de Thystame.";
+    } else {
+        qDebug() << "Ressource inconnue collectee par le joueur :" << id;
+    }
 }
 
 void worker::Worker::Pdi(QStringList words)
 {
+    int id = words[1].mid(1).toInt();
 
+    for (auto &player : _players) {
+        if (player->getId() == id) {
+            player->setAlive(false);
+            qDebug() << "Joueur mort:" << id;
+            return;
+        }
+    }
 }
 
 void worker::Worker::Ebo(QStringList words)
 {
-
+    for (auto &egg : _eggs) {
+        if (egg->getId() == words[1].mid(1).toInt()) {
+            egg->setHatched(true);
+            qDebug() << "Oeuf vient d'eclore :" << words[1].mid(1).toInt();
+            return;
+        }
+    }
 }
 
 void worker::Worker::Edi(QStringList words)
 {
-
+    for (auto &egg : _eggs) {
+        if (egg->getId() == words[1].mid(1).toInt()) {
+            egg->setHatched(true);
+            qDebug() << "Oeuf vient d'etre detruit :" << words[1].mid(1).toInt();
+            return;
+        }
+    }
 }
 
 void worker::Worker::Sst(QStringList words)
 {
-
+    _sgt = words[1].toInt();
 }
 
 void worker::Worker::Seg(QStringList words)
 {
-
+    qDebug() << "Fin de la partie :" << words[0];
+    // implementation visualisation de la fin du jeu
 }
 
+void worker::Worker::Smg(QStringList words)
+{
+    qDebug() << "Message du Serveur :" << words[1];
+}

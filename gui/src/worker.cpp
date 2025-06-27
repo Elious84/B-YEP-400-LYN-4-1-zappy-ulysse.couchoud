@@ -74,6 +74,8 @@ void worker::Worker::processMessages()
             Sst(words);
         } else if (words[0] == "seg") {
             Seg(words);
+        } else if (words[0] == "smg") {
+            Smg(words);
         } else {
             qDebug() << "Message non traité:" << msg;
         }

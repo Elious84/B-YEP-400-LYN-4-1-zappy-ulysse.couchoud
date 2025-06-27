@@ -72,6 +72,7 @@ namespace worker {
             void Edi(QStringList words);
             void Sst(QStringList words);
             void Seg(QStringList words);
+            void Smg(QStringList words);
 
         public slots:
             void processMessages();

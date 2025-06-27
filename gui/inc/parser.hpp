@@ -52,6 +52,8 @@ namespace Game {
                     _thystame += quantity;
                 }
             };
+            void setAlive(bool isAlive) { _isAlive = isAlive; };
+            bool isAlive() const { return _isAlive; };
         private:
             int _id;
             int _level;
@@ -66,6 +68,7 @@ namespace Game {
             int _mendiane = 0;
             int _phiras = 0;
             int _thystame = 0;
+            bool _isAlive = true;
     };
 
     class Team {
@@ -90,6 +93,10 @@ namespace Game {
                 _id(id), _x(x), _y(y), _teamId(teamId) {};
             bool isHatched() const { return _isHatched; };
             void setHatched(bool hatched) { _isHatched = hatched; };
+            int getId() const { return _id; };
+            int getX() const { return _x; };
+            int getY() const { return _y; };
+            int getTeamId() const { return _teamId; };
     };
 
     class Tiles {
