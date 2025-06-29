@@ -49,6 +49,8 @@ namespace worker {
         std::vector<std::shared_ptr<Game::Player>> _players;
         QStringList _messages;
         QVBoxLayout *_teamsLayout = nullptr;
+        QHBoxLayout *_mainLayout = nullptr;
+        QWidget *_rightPanel = nullptr;
     };
 
     class Worker : public QObject

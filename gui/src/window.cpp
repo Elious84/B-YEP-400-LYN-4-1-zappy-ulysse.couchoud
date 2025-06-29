@@ -12,6 +12,21 @@ worker::BoardWidget::BoardWidget(int xsize, int ysize, std::shared_ptr<Game::Map
 {
     setFixedSize(1920, 1080);
     setWindowTitle("Board Widget");
+
+    _mainLayout = new QHBoxLayout(this);
+    setLayout(_mainLayout);
+
+    // Partie gauche (dessinée dans paintEvent)
+    QWidget *drawArea = new QWidget(this);
+    drawArea->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding); // zone dessinée
+    _mainLayout->addWidget(drawArea); // on ne dessine pas directement dessus, on garde la zone
+
+    // Partie droite (équipe + messages)
+    _rightPanel = new QWidget(this);
+    _teamsLayout = new QVBoxLayout(_rightPanel);
+    _rightPanel->setLayout(_teamsLayout);
+    _rightPanel->setFixedWidth(640); // 1920 / 3
+    _mainLayout->addWidget(_rightPanel);
     show();
 }
 
@@ -130,26 +145,21 @@ void worker::BoardWidget::addMessage(QString message)
 
 void worker::BoardWidget::setTeams(std::vector<std::shared_ptr<Game::Team>> teams)
 {
-    _teams = teams;
+    _teams = std::move(teams);
+
+    // Nettoyage
     for (QPushButton *button : _clickTeamsList) {
         button->deleteLater();
     }
     _clickTeamsList.clear();
-    if (_teamsLayout) {
-        delete _teamsLayout;
-        _teamsLayout = nullptr;
+    QLayoutItem *item;
+    while ((item = _teamsLayout->takeAt(0)) != nullptr) {
+        delete item->widget(); // efface le bouton
+        delete item;
     }
-    _teamsLayout = new QVBoxLayout();
-    QWidget *buttonContainer = new QWidget(this);
-
-    int teamsSideWidth = width() / 3;
-    int teamsSideHeight = height() / 2;
-    int teamsOffsetX = width() * 2 / 3;
-    int teamsOffsetY = height() / 2;
-    buttonContainer->setGeometry(teamsOffsetX, teamsOffsetY, teamsSideWidth, teamsSideHeight);
-    buttonContainer->setLayout(_teamsLayout);
+    // Ajout des nouveaux boutons
     for (const auto &team : _teams) {
-        QPushButton *button = new QPushButton(team->getName(), buttonContainer);
+        QPushButton *button = new QPushButton(team->getName(), this);
         _teamsLayout->addWidget(button);
         _clickTeamsList.push_back(button);
     }
