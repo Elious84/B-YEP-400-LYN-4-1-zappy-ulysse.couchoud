@@ -107,32 +107,30 @@ void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter
 
     QRect area(teamOffsetX, teamOffsetY, teamSideWidth, teamSideHeight);
     painter.drawRect(area);
-    QFont font("Arial", 12);
-    painter.setFont(font);
-    QFontMetrics metrics(font);
-    int lineHeight = metrics.height();
-    int x = area.left() + 5;
-    int y = area.top() + lineHeight;
-    if (_selectedTeam) {
-        painter.drawText(x, y, "Équipe sélectionnée : " + _selectedTeam->getName());
-    }
-    // if (_selectedTeam == nullptr)
-    //     return;
     // QFont font("Arial", 12);
     // painter.setFont(font);
     // QFontMetrics metrics(font);
     // int lineHeight = metrics.height();
     // int x = area.left() + 5;
     // int y = area.top() + lineHeight;
-    // for (const auto &player : _players) {
-    //     if (y > area.bottom()) break;
-    //     if (player->getTeamId() == _selectedTeam->getId()) {
-    //         QString id = QString::number(player->getId());
-    //         painter.drawText(x, y, id);
-    //         y += lineHeight; // ligne suivante
-    //     } else
-    //         continue;
+    // if (_selectedTeam) {
+    //     painter.drawText(x, y, "Équipe sélectionnée : " + _selectedTeam->getName());
     // }
+    QFont font("Arial", 12);
+    painter.setFont(font);
+    QFontMetrics metrics(font);
+    int lineHeight = metrics.height();
+    int x = area.left() + 5;
+    int y = area.top() + lineHeight;
+    for (const auto &player : _players) {
+        if (y > area.bottom()) break;
+        if (player->getTeamId() == _selectedTeam->getId()) {
+            QString id = QString::number(player->getId());
+            painter.drawText(x, y, id);
+            y += lineHeight; // ligne suivante
+        } else
+            continue;
+    }
 }
 
 void worker::BoardWidget::drawTeams(QPaintEvent *event, QPainter &painter)
