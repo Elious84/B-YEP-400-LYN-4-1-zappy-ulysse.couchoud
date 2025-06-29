@@ -41,6 +41,55 @@ void worker::BoardWidget::paintEvent(QPaintEvent *event)
     drawSelectedTeam(event, painter);
     drawTeams(event, painter);
     drawMessages(event, painter);
+    drawPlayers(event, painter);
+}
+
+void worker::BoardWidget::drawPlayers(QPaintEvent *event, QPainter &painter)
+{
+    Q_UNUSED(event);
+    int boardWidth = width() * 2 / 3;
+    int squareSizeX = boardWidth / _xSize;
+    int squareSizeY = height() / _ySize;
+    int squareSize = qMin(squareSizeX, squareSizeY);
+
+    QFont font("Arial", 8, QFont::Bold);
+    painter.setFont(font);
+    QFontMetrics metrics(font);
+
+    for (const auto &player : _players) {
+        if (!player->isAlive())
+            continue;
+        int col = player->getX();
+        int row = player->getY();
+        int x = col * squareSize;
+        int y = row * squareSize;
+
+        int teamId = player->getTeamId();
+        QColor color;
+        switch (teamId % 6) {
+            case 0: color = Qt::red; break;
+            case 1: color = Qt::blue; break;
+            case 2: color = Qt::green; break;
+            case 3: color = Qt::yellow; break;
+            case 4: color = Qt::magenta; break;
+            case 5: color = Qt::cyan; break;
+        }
+
+        painter.setBrush(color);
+        painter.setPen(Qt::black);
+
+        // Centre du cercle dans la case
+        int cx = x + squareSize / 2;
+        int cy = y + squareSize / 2;
+        int radius = squareSize / 3;
+
+        painter.drawEllipse(QPoint(cx, cy), radius, radius);
+
+        // Optionnel : affiche l'ID du joueur à côté
+        QString idStr = QString::number(player->getId());
+        int textWidth = metrics.horizontalAdvance(idStr);
+        painter.drawText(cx - textWidth / 2, cy + radius + metrics.height(), idStr);
+    }
 }
 
 void worker::BoardWidget::drawBoard(QPaintEvent *event, QPainter &painter)
