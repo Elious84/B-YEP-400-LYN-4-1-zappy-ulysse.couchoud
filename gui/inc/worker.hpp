@@ -24,11 +24,13 @@ namespace worker {
         Q_OBJECT
 
     public:
-        explicit BoardWidget(int xsize, int ysize, std::shared_ptr<Game::Map> map, std::vector<std::shared_ptr<Game::Team>> teams, std::vector<std::shared_ptr<Game::Player>> players, QWidget *parent = nullptr);
+        explicit BoardWidget(int xsize, int ysize, std::shared_ptr<Game::Map> map, std::vector<std::shared_ptr<Game::Team>> teams, std::vector<std::shared_ptr<Game::Player>> players, QStringList messages, QWidget *parent = nullptr);
         ~BoardWidget() = default;
         void drawBoard(QPaintEvent *event, QPainter &painter);
         void drawSelectedTeam(QPaintEvent *event, QPainter &painter);
         void drawTeams(QPaintEvent *event, QPainter &painter);
+        void drawPlayers(QPaintEvent *event, QPainter &painter);
+        void drawMessages(QPaintEvent *event, QPainter &painter);
         void setTeams(std::vector<std::shared_ptr<Game::Team>> teams);
 
     protected:
@@ -43,6 +45,8 @@ namespace worker {
         std::shared_ptr<Game::Team> _selectedTeam;
         std::vector<QPushButton*> _clickTeamsList;
         std::vector<std::shared_ptr<Game::Player>> _players;
+        QStringList _messages;
+        QVBoxLayout *_teamsLayout = nullptr;
     };
 
     class Worker : public QObject
@@ -85,19 +89,19 @@ namespace worker {
             void processMessages();
 
         private:
-            QQueue<QString> _queue;
+            QQueue<QString> _queue; // à faire
             QTimer *_timer;
             QMutex _mutex;
             std::shared_ptr<Game::Map> _map;
             std::vector<std::shared_ptr<Game::Team>> _teams;
             int _nombreTeams = 0;
             int _nombreEggs = 0;
-            std::vector<std::shared_ptr<Game::Egg>> _eggs;
+            std::vector<std::shared_ptr<Game::Egg>> _eggs; // peut-être à faire
             int _sgt = 0;
             std::shared_ptr<BoardWidget> _board;
             int _playerId = 0;
             std::vector<std::shared_ptr<Game::Player>> _players;
-            QStringList _messages;
+            QStringList _messages; // à faire
     };
 };
 

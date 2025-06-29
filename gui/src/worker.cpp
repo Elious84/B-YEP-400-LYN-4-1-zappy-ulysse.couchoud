@@ -33,12 +33,14 @@ void worker::Worker::processMessages()
             return;
         } else if (words[0] == "msz") {
             _map = std::make_shared<Game::Map>(words[1].toInt(), words[2].toInt());
-            _board = std::make_shared<BoardWidget>(_map->getWidth(), _map->getHeight(), _map, _teams, _players);
+            _board = std::make_shared<BoardWidget>(_map->getWidth(), _map->getHeight(), _map, _teams, _players, _messages);
+            _board->update();
         } else if (words[0] == "bct") {
             Bct(words);
         } else if (words[0] == "tna") {
             NewTeam(words[1]);
             _board->setTeams(_teams);
+            _board->update();
         } else if (words[0] == "enw") {
             NewEgg(words[1].mid(1).toInt(), words[2].mid(1).toInt(), words[3].toInt(), words[4].toInt());
         } else if (words[0] == "sgt") {

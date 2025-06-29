@@ -7,8 +7,8 @@
 
 #include "../inc/worker.hpp"
 
-worker::BoardWidget::BoardWidget(int xsize, int ysize, std::shared_ptr<Game::Map> map, std::vector<std::shared_ptr<Game::Team>> teams, std::vector<std::shared_ptr<Game::Player>> players, QWidget *parent)
-    : QWidget(parent), _xSize(xsize), _ySize(ysize), _map(map), _teams(teams), _players(players)
+worker::BoardWidget::BoardWidget(int xsize, int ysize, std::shared_ptr<Game::Map> map, std::vector<std::shared_ptr<Game::Team>> teams, std::vector<std::shared_ptr<Game::Player>> players, QStringList messages, QWidget *parent)
+    : QWidget(parent), _xSize(xsize), _ySize(ysize), _map(map), _teams(teams), _players(players), _messages(messages)
 {
     setFixedSize(1920, 1080);
     setWindowTitle("Board Widget");
@@ -25,6 +25,7 @@ void worker::BoardWidget::paintEvent(QPaintEvent *event)
     drawBoard(event, painter);
     drawSelectedTeam(event, painter);
     drawTeams(event, painter);
+    drawMessages(event, painter);
 }
 
 void worker::BoardWidget::drawBoard(QPaintEvent *event, QPainter &painter)
@@ -50,7 +51,7 @@ void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter
 {
     Q_UNUSED(event);
     int teamSideWidth = width() / 3;
-    int teamSideHeight = height() / 2;
+    int teamSideHeight = height() * 2 / 3;
     int teamOffsetX = width() * 2 / 3;
     int teamOffsetY = 0;
 
@@ -79,28 +80,64 @@ void worker::BoardWidget::drawTeams(QPaintEvent *event, QPainter &painter)
 {
     Q_UNUSED(event);
     int teamsSideWidth = width() / 3;
-    int teamsSideHeight = height() / 2;
+    int teamsSideHeight = height() / 3;
     int teamsOffsetX = width() * 2 / 3;
-    int teamsOffsetY = height() / 2;
+    int teamsOffsetY = height() / 3;
 
-    if (_teams.empty())
-        std::cout << "teams empty" << std::endl;
-    else
-        std::cout << "yey now drawing obviously" << std::endl;
     QRect area(teamsOffsetX, teamsOffsetY, teamsSideWidth, teamsSideHeight);
     painter.drawRect(area);
-    int y = 10; // Position verticale de départ
-    for (const auto &team : _teams) {
-        QPushButton *button = new QPushButton(team->getName(), this);
-        button->setGeometry(10, y, 120, 30);
-        _clickTeamsList.push_back(button);
-        y += 40;
+}
+
+void worker::BoardWidget::drawMessages(QPaintEvent *event, QPainter &painter)
+{
+    Q_UNUSED(event);
+
+    int teamsSideWidth = width() / 3;
+    int teamsSideHeight = height() / 3;
+    int teamsOffsetX = width() * 2 / 3;
+    int teamsOffsetY = height() * 2 / 3;
+    QRect area(teamsOffsetX, teamsOffsetY, teamsSideWidth, teamsSideHeight);
+    painter.drawRect(area);
+
+    QFont font("Arial", 12);
+    painter.setFont(font);
+    QFontMetrics metrics(font);
+    int lineHeight = metrics.height();
+    int x = area.left() + 5;
+    int y = area.top() + lineHeight;
+    for (const QString &line : _messages) {
+        if (y > area.bottom()) break;
+        painter.drawText(x, y, line);
+        y += lineHeight;
     }
 }
 
 void worker::BoardWidget::setTeams(std::vector<std::shared_ptr<Game::Team>> teams)
 {
     _teams = teams;
+    for (QPushButton *button : _clickTeamsList) {
+        button->deleteLater();
+    }
+    _clickTeamsList.clear();
+    if (_teamsLayout) {
+        delete _teamsLayout;
+        _teamsLayout = nullptr;
+    }
+    _teamsLayout = new QVBoxLayout();
+    QWidget *buttonContainer = new QWidget(this);
+
+    int teamsSideWidth = width() / 3;
+    int teamsSideHeight = height() / 2;
+    int teamsOffsetX = width() * 2 / 3;
+    int teamsOffsetY = height() / 2;
+    buttonContainer->setGeometry(teamsOffsetX, teamsOffsetY, teamsSideWidth, teamsSideHeight);
+    buttonContainer->setLayout(_teamsLayout);
+    for (const auto &team : _teams) {
+        QPushButton *button = new QPushButton(team->getName(), buttonContainer);
+        _teamsLayout->addWidget(button);
+        _clickTeamsList.push_back(button);
+    }
+    update();
 }
 
 // worker::MainWidget::MainWidget(QWidget *parent, int boardW, int boardH, std::shared_ptr<Game::Map> map)
