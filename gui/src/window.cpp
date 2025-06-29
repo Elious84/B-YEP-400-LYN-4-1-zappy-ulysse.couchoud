@@ -37,9 +37,9 @@ void worker::BoardWidget::drawPlayers(QPaintEvent *event, QPainter &painter)
     int squareSizeY = height() / _ySize;
     int squareSize = qMin(squareSizeX, squareSizeY);
 
-    QFont font("Arial", 8, QFont::Bold);
-    painter.setFont(font);
-    QFontMetrics metrics(font);
+    // QFont font("Arial", 8, QFont::Bold);
+    // painter.setFont(font);
+    // QFontMetrics metrics(font);
 
     for (const auto &player : _players) {
         if (!player->isAlive())
@@ -71,9 +71,9 @@ void worker::BoardWidget::drawPlayers(QPaintEvent *event, QPainter &painter)
         painter.drawEllipse(QPoint(cx, cy), radius, radius);
 
         // Optionnel : affiche l'ID du joueur à côté
-        QString idStr = QString::number(player->getId());
-        int textWidth = metrics.horizontalAdvance(idStr);
-        painter.drawText(cx - textWidth / 2, cy + radius + metrics.height(), idStr);
+        // QString idStr = QString::number(player->getId());
+        // int textWidth = metrics.horizontalAdvance(idStr);
+        // painter.drawText(cx - textWidth / 2, cy + radius + metrics.height(), idStr);
     }
 }
 
@@ -116,7 +116,8 @@ void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter
     // if (_selectedTeam) {
     //     painter.drawText(x, y, "Équipe sélectionnée : " + _selectedTeam->getName());
     // }
-
+    if (!_selectedTeam)
+        return;
     QFont font("Arial", 12);
     painter.setFont(font);
     QFontMetrics metrics(font);
@@ -124,13 +125,12 @@ void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter
     int x = area.left() + 5;
     int y = area.top() + lineHeight;
     for (const auto &player : _players) {
-        if (y > area.bottom()) break;
-        if (player->getTeamId() == _selectedTeam->getId()) {
-            QString id = QString::number(player->getId());
-            painter.drawText(x, y, id);
-            y += lineHeight; // ligne suivante
-        } else
+        if (!player->isAlive() || player->getTeamId() != _selectedTeam->getId())
             continue;
+        if (y > area.bottom()) break;
+        QString id = "ID joueur :" + QString::number(player->getId());
+        painter.drawText(x, y, id);
+        y += lineHeight; // ligne suivante
     }
 }
 
