@@ -24,10 +24,12 @@ namespace worker {
         Q_OBJECT
 
     public:
-        explicit BoardWidget(int xsize, int ysize, std::shared_ptr<Game::Map> map, QWidget *parent = nullptr);
+        explicit BoardWidget(int xsize, int ysize, std::shared_ptr<Game::Map> map, std::vector<std::shared_ptr<Game::Team>> teams, std::vector<std::shared_ptr<Game::Player>> players, QWidget *parent = nullptr);
         ~BoardWidget() = default;
         void drawBoard(QPaintEvent *event, QPainter &painter);
         void drawSelectedTeam(QPaintEvent *event, QPainter &painter);
+        void drawTeams(QPaintEvent *event, QPainter &painter);
+        void setTeams(std::vector<std::shared_ptr<Game::Team>> teams);
 
     protected:
         void paintEvent(QPaintEvent *event) override;
@@ -38,8 +40,9 @@ namespace worker {
         int _ySize;
         std::shared_ptr<Game::Map> _map;
         std::vector<std::shared_ptr<Game::Team>> _teams;
-        std::shared_ptr<Game::Team> _slectedTeam;
+        std::shared_ptr<Game::Team> _selectedTeam;
         std::vector<QPushButton*> _clickTeamsList;
+        std::vector<std::shared_ptr<Game::Player>> _players;
     };
 
     class Worker : public QObject
