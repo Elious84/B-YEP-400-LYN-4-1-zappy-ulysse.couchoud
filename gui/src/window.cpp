@@ -195,22 +195,35 @@ void worker::BoardWidget::addMessage(QString message)
 void worker::BoardWidget::setTeams(std::vector<std::shared_ptr<Game::Team>> teams)
 {
     _teams = std::move(teams);
-
     // Nettoyage
     for (QPushButton *button : _clickTeamsList) {
         button->deleteLater();
     }
     _clickTeamsList.clear();
-    QLayoutItem *item;
-    while ((item = _teamsLayout->takeAt(0)) != nullptr) {
-        delete item->widget(); // efface le bouton
-        delete item;
-    }
-    // Ajout des nouveaux boutons
+
+    // même que drawTeams
+    int teamsSideWidth = width() / 3;
+    int teamsSideHeight = height() / 3;
+    int teamsOffsetX = width() * 2 / 3;
+    int teamsOffsetY = height() / 3;
+    QRect area(teamsOffsetX, teamsOffsetY, teamsSideWidth, teamsSideHeight);
+
+    int buttonHeight = 30;
+    int spacing = 5;
+    int y = area.top() + spacing;
+
     for (const auto &team : _teams) {
         QPushButton *button = new QPushButton(team->getName(), this);
-        _teamsLayout->addWidget(button);
+        button->setGeometry(area.left() + spacing, y, area.width() - 2 * spacing, buttonHeight);
+        button->show();
         _clickTeamsList.push_back(button);
+
+        connect(button, &QPushButton::clicked, this, [this, team]() {
+            _selectedTeam = team;
+            update(); // Redessiner pour refléter le changement, par exemple dans drawSelectedTeam
+        });
+
+        y += buttonHeight + spacing;
     }
     update();
 }
