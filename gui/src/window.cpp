@@ -116,14 +116,7 @@ void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter
     // if (_selectedTeam) {
     //     painter.drawText(x, y, "Équipe sélectionnée : " + _selectedTeam->getName());
     // }
-    if (!_selectedTeam) {
-        qDebug() << "Aucune équipe sélectionnée";
-        return;
-    }
-    qDebug() << "Selected team ID:" << _selectedTeam->getId();
-    for (const auto &player : _players) {
-        qDebug() << "Player" << player->getId() << "-> team:" << player->getTeamId();
-    }
+
     QFont font("Arial", 12);
     painter.setFont(font);
     QFontMetrics metrics(font);
