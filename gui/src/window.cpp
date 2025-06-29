@@ -35,6 +35,7 @@ void worker::BoardWidget::drawBoard(QPaintEvent *event, QPainter &painter)
     int squareSizeX = boardWidth / _xSize;
     int squareSizeY = height() / _ySize;
     int squareSize = qMin(squareSizeX, squareSizeY);
+    _squareSize = squareSize;
     int offsetX = 0;
     int offsetY = 0;
 

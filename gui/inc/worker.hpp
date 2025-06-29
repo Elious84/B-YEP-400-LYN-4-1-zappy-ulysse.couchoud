@@ -41,6 +41,7 @@ namespace worker {
     private:
         int _xSize;
         int _ySize;
+        int _squareSize;
         std::shared_ptr<Game::Map> _map;
         std::vector<std::shared_ptr<Game::Team>> _teams;
         std::shared_ptr<Game::Team> _selectedTeam;
