@@ -33,6 +33,7 @@ namespace worker {
         void drawMessages(QPaintEvent *event, QPainter &painter);
         void setTeams(std::vector<std::shared_ptr<Game::Team>> teams);
         void addMessage(QString message);
+        void addPlayer(std::shared_ptr<Game::Player> player);
 
     protected:
         void paintEvent(QPaintEvent *event) override;

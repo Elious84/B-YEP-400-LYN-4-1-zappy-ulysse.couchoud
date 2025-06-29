@@ -109,6 +109,7 @@ void worker::Worker::NewPlayer(int id, int x, int y, int Orientation, int level,
     auto player = std::make_shared<Game::Player>(id, level, x, y, teamId, static_cast<Game::Direction>(Orientation));
     _players.push_back(player);
     qDebug() << "Nouveau joueur ajouté:" << id << "ID:" << _playerId << "Position:" << x << y << "Équipe ID:" << teamId;
+    _board->addPlayer(player);
 }
 
 void worker::Worker::movePlayer(int id, int x, int y, int Orientation)
