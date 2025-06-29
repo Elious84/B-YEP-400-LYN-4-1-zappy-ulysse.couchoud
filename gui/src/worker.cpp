@@ -42,8 +42,6 @@ void worker::Worker::processMessages()
             Bct(words);
         } else if (words[0] == "tna") {
             NewTeam(words[1]);
-            _board->setTeams(_teams);
-            _board->update();
         } else if (words[0] == "enw") {
             NewEgg(words[1].mid(1).toInt(), words[2].mid(1).toInt(), words[3].toInt(), words[4].toInt());
         } else if (words[0] == "sgt") {
@@ -94,6 +92,7 @@ void worker::Worker::NewTeam(const QString &name)
     auto team = std::make_shared<Game::Team>(name, _nombreTeams);
     _teams.push_back(team);
     qDebug() << "Nouvelle équipe ajoutée:" << name << "ID:" << _nombreTeams;
+    _board->setTeams(_teams);
 }
 
 void worker::Worker::NewEgg(int id, int teamId, int x, int y)
