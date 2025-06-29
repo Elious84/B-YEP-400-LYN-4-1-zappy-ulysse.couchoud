@@ -107,7 +107,6 @@ void worker::BoardWidget::drawMessages(QPaintEvent *event, QPainter &painter)
     int x = area.left() + 5;
     int y = area.top() + lineHeight;
     for (const QString &line : _messages) {
-        if (y > area.bottom()) break;
         painter.drawText(x, y, line);
         y += lineHeight;
     }
@@ -116,6 +115,16 @@ void worker::BoardWidget::drawMessages(QPaintEvent *event, QPainter &painter)
 void worker::BoardWidget::addMessage(QString message)
 {
     _messages.append(message);
+
+    int teamsSideHeight = height() / 3;
+    QFont font("Arial", 12);
+    QFontMetrics metrics(font);
+    int lineHeight = metrics.height();
+
+    int maxLines = teamsSideHeight / lineHeight;
+    while (_messages.size() > maxLines) {
+        _messages.pop_front();
+    }
     update();
 }
 
