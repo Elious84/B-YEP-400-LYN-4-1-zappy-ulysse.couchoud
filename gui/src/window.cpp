@@ -112,6 +112,12 @@ void worker::BoardWidget::drawMessages(QPaintEvent *event, QPainter &painter)
     }
 }
 
+void worker::BoardWidget::addMessage(QString message)
+{
+    _messages.append(message);
+    update();
+}
+
 void worker::BoardWidget::setTeams(std::vector<std::shared_ptr<Game::Team>> teams)
 {
     _teams = teams;

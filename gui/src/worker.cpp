@@ -12,6 +12,7 @@ worker::Worker::Worker(QObject *parent) : QObject(parent)
     _timer = new QTimer(this);
     connect(_timer, &QTimer::timeout, this, &Worker::processMessages);
     _timer->start(100);
+    _board = nullptr;
 }
 
 void worker::Worker::enqueueMessage(const QString &msg)
@@ -27,6 +28,8 @@ void worker::Worker::processMessages()
         QString msg = _queue.dequeue();
         _messages.push_back(msg);
         QStringList words = msg.split(" ");
+        if (_board != nullptr)
+            _board->addMessage(msg);
 
         if (words.isEmpty()) {
             qDebug() << "Message vide reçu.";
