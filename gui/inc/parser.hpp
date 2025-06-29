@@ -143,6 +143,11 @@ namespace Game {
                         _tiles[i] = Tiles(i % width, i / width);
                     }
                 };
+            Map(const Map &map) {
+                _width = map.getWidth();
+                _height = map.getHeight();
+                _tiles = map.getTiles();
+            };
             void drawMap() const {
                 for (auto &tile : _tiles) {
                     tile.drawTile();
@@ -156,6 +161,7 @@ namespace Game {
                     }
                 }
             };
+            std::vector<Tiles> getTiles() const { return _tiles; };
             int getWidth() const { return _width; };
             int getHeight() const { return _height; };
         private:

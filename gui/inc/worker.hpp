@@ -20,22 +20,26 @@
 class QPaintEvent;
 
 namespace worker {
-
-    class BoardWidget : public QWidget
-    {
+    class BoardWidget : public QWidget {
         Q_OBJECT
 
-        public:
-            explicit BoardWidget(int xsize, int ysize, std::shared_ptr<Game::Map> map, QWidget *parent = nullptr);
-            ~BoardWidget() = default;
+    public:
+        explicit BoardWidget(int xsize, int ysize, std::shared_ptr<Game::Map> map, QWidget *parent = nullptr);
+        ~BoardWidget() = default;
+        void drawBoard(QPaintEvent *event, QPainter &painter);
+        void drawSelectedTeam(QPaintEvent *event, QPainter &painter);
 
-        protected:
-            void paintEvent(QPaintEvent *event) override;
+    protected:
+        void paintEvent(QPaintEvent *event) override;
+        // void mousePressEvent(QMouseEvent *event) override;
 
-        private:
-            int _xSize;
-            int _ySize;
-            std::shared_ptr<Game::Map> _map;
+    private:
+        int _xSize;
+        int _ySize;
+        std::shared_ptr<Game::Map> _map;
+        std::vector<std::shared_ptr<Game::Team>> _teams;
+        std::shared_ptr<Game::Team> _slectedTeam;
+        std::vector<QPushButton*> _clickTeamsList;
     };
 
     class Worker : public QObject

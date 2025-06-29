@@ -48,3 +48,7 @@
 #include <QtGui/QPaintEvent>
 #include <QtCore/QObject>
 #include <QtCore/QTextStream>
+#include <QRect>
+#include <QListWidgetItem>
+#include <QVBoxLayout>
+#include <QPushButton>
