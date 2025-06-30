@@ -178,6 +178,48 @@ namespace Game {
             std::vector<Tiles> getTiles() const { return _tiles; };
             int getWidth() const { return _width; };
             int getHeight() const { return _height; };
+            int getTotalFood() const {
+                int ret = 0;
+                for (auto tile : _tiles)
+                    ret += tile.getFood();
+                return ret;
+            }
+            int getTotalLinemate() const {
+                int ret = 0;
+                for (auto tile : _tiles)
+                    ret += tile.getLinemate();
+                return ret;
+            }
+            int getTotalDeraumere() const {
+                int ret = 0;
+                for (auto tile : _tiles)
+                    ret += tile.getDeraumere();
+                return ret;
+            }
+            int getTotalSibur() const {
+                int ret = 0;
+                for (auto tile : _tiles)
+                    ret += tile.getSibur();
+                return ret;
+            }
+            int getTotalMendiane() const {
+                int ret = 0;
+                for (auto tile : _tiles)
+                    ret += tile.getMendiane();
+                return ret;
+            }
+            int getTotalPhiras() const {
+                int ret = 0;
+                for (auto tile : _tiles)
+                    ret += tile.getPhiras();
+                return ret;
+            }
+            int getTotalThystame() const {
+                int ret = 0;
+                for (auto tile : _tiles)
+                    ret += tile.getThystame();
+                return ret;
+            }
         private:
             int _width;
             int _height;

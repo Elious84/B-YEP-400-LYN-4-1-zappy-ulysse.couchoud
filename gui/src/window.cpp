@@ -26,6 +26,7 @@ void worker::BoardWidget::paintEvent(QPaintEvent *event)
     drawSelectedTeam(event, painter);
     drawTeams(event, painter);
     drawMessages(event, painter);
+    drawRessources(event, painter);
     drawPlayers(event, painter);
     drawCircles(event, painter);
     drawSquares(event, painter);
@@ -101,14 +102,6 @@ void worker::BoardWidget::drawPlayers(QPaintEvent *event, QPainter &painter)
     }
 }
 
-void worker::BoardWidget::printRes(QPainter &painter, Game::Tiles tile, int x, int y)
-{
-    QString food QString::number(tile.getFood());
-    painter.drawText(x, y, food);
-    QString lm QString::number(tile.getLinemate());
-    painter.drawText(x, y, lm);
-}
-
 void worker::BoardWidget::drawBoard(QPaintEvent *event, QPainter &painter)
 {
     Q_UNUSED(event);
@@ -138,15 +131,22 @@ void worker::BoardWidget::drawBoard(QPaintEvent *event, QPainter &painter)
             y2 = cell.top() + lineHeight;
 
             for (int i = 0; i < 7; i++) {
-                QString infoLine = 
-                    QString::number(tiles[c].getFood()) + "\n" +
-                    QString::number(tiles[c].getLinemate()) + "\n" +
-                    QString::number(tiles[c].getDeraumere()) + "\n" +
-                    QString::number(tiles[c].getSibur()) + "\n" +
-                    QString::number(tiles[c].getMendiane()) + "\n" +
-                    QString::number(tiles[c].getPhiras()) + "\n" +
-                    QString::number(tiles[c].getThystame());
-                painter.drawText(x2, y2, infoLine);
+                QStringList lines = {
+                    QString::number(tiles[c].getFood()),
+                    QString::number(tiles[c].getLinemate()),
+                    QString::number(tiles[c].getDeraumere()),
+                    QString::number(tiles[c].getSibur()),
+                    QString::number(tiles[c].getMendiane()),
+                    QString::number(tiles[c].getPhiras()),
+                    QString::number(tiles[c].getThystame())
+                };
+                QFontMetrics metrics(painter.font());
+                int lineHeight = metrics.height();
+                int yOffset = 0;
+                for (const QString &line : lines) {
+                    painter.drawText(x2, y2 + yOffset, line);
+                    yOffset += lineHeight;
+                }
             }
             if (c <= boardSize) c++;
             else c = 0;
@@ -239,7 +239,7 @@ void worker::BoardWidget::drawMessages(QPaintEvent *event, QPainter &painter)
 {
     Q_UNUSED(event);
 
-    int teamsSideWidth = width() - _boardWidth;
+    int teamsSideWidth = (width() - _boardWidth) / 2;
     int teamsSideHeight = height() / 3;
     int teamsOffsetX = _boardWidth;;
     int teamsOffsetY = height() * 2 / 3;
@@ -255,6 +255,39 @@ void worker::BoardWidget::drawMessages(QPaintEvent *event, QPainter &painter)
     for (const QString &line : _messages) {
         painter.drawText(x, y, line);
         y += lineHeight;
+    }
+}
+
+void worker::BoardWidget::drawRessources(QPaintEvent *event, QPainter &painter)
+{
+    Q_UNUSED(event);
+
+    int resSideWidth = (width() - _boardWidth) / 2;
+    int resSideHeight = height() / 3;
+    int resOffsetX = _boardWidth + resSideWidth;
+    int resOffsetY = height() * 2 / 3;
+    QRect area(resOffsetX, resOffsetY, resSideWidth, resSideHeight);
+    painter.drawRect(area);
+    QFont font("Arial", 12);
+    painter.setFont(font);
+    QFontMetrics metrics(painter.font());
+    int lineHeight = metrics.height();
+    int yOffset = 0;
+    int x = area.left() + 2;
+    int y = area.top() + lineHeight;
+
+    QStringList lines = {
+        "Food: " + QString::number(_map->getTotalFood()),
+        "Linemate: " + QString::number(_map->getTotalLinemate()),
+        "Deraumere: " + QString::number(_map->getTotalDeraumere()),
+        "Sibur: " + QString::number(_map->getTotalSibur()),
+        "Mendiane: " + QString::number(_map->getTotalMendiane()),
+        "Phiras: " + QString::number(_map->getTotalPhiras()),
+        "Thystame: " + QString::number(_map->getTotalThystame())
+    };
+    for (const QString &line : lines) {
+        painter.drawText(x, y + yOffset, line);
+        yOffset += lineHeight;
     }
 }
 
@@ -390,7 +423,6 @@ void worker::BoardWidget::drawSquares(QPaintEvent *event, QPainter &painter)
 
     for (std::size_t i = 0; i < _squares.size(); ) {
         auto &s = _squares[i];
-        s.size *= 1.2;
         QRect rect(s.x, s.y, s.size, s.size);
         painter.drawRect(rect);
         ++i;
