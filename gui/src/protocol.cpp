@@ -103,9 +103,21 @@ void worker::Worker::Pbc(QStringList words)
 {
     int id = words[1].mid(1).toInt();
     QString message = words[2];
+    int y = -1;
+    int x = -1;
 
     qDebug() << "Joueur :" << id << " Broadcast :" << message;
-    // implementation visualisation broadcast
+    for (auto &player : _players) {
+        if (player->getId() == id) {
+            x = player->getX();
+            y = player->getY();
+        }
+    }
+    if (x == -1 || y == -1) {
+        qDebug() << "Joueur non trouve pour le broadcast :" << id;
+        return;
+    }
+    _board->addCircle(x, y);
 }
 
 void worker::Worker::Pic(QStringList words)
