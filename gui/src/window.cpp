@@ -27,6 +27,7 @@ void worker::BoardWidget::paintEvent(QPaintEvent *event)
     drawTeams(event, painter);
     drawMessages(event, painter);
     drawPlayers(event, painter);
+    drawCircles(event, painter);
 }
 
 void worker::BoardWidget::drawPlayers(QPaintEvent *event, QPainter &painter)
@@ -69,11 +70,33 @@ void worker::BoardWidget::drawPlayers(QPaintEvent *event, QPainter &painter)
         int radius = squareSize / 3;
 
         painter.drawEllipse(QPoint(cx, cy), radius, radius);
-
-        // Optionnel : affiche l'ID du joueur à côté
-        // QString idStr = QString::number(player->getId());
-        // int textWidth = metrics.horizontalAdvance(idStr);
-        // painter.drawText(cx - textWidth / 2, cy + radius + metrics.height(), idStr);
+        Game::Direction orientation = player->getOrientation();
+        QPolygon triangle;
+        int arrowSize = radius / 2;
+        switch (orientation) {
+            case Game::Direction::NORTH:
+                triangle << QPoint(cx, cy - radius + 2)
+                        << QPoint(cx + arrowSize, cy)
+                        << QPoint(cx - arrowSize, cy);
+                break;
+            case Game::Direction::EAST:
+                triangle << QPoint(cx + radius - 2, cy)
+                        << QPoint(cx, cy - arrowSize)
+                        << QPoint(cx, cy + arrowSize);
+                break;
+            case Game::Direction::SOUTH:
+                triangle << QPoint(cx, cy + radius - 2)
+                        << QPoint(cx - arrowSize, cy)
+                        << QPoint(cx + arrowSize, cy);
+                break;
+            case Game::Direction::WEST:
+                triangle << QPoint(cx - radius + 2, cy)
+                        << QPoint(cx, cy - arrowSize)
+                        << QPoint(cx, cy + arrowSize);
+                break;
+        }
+        painter.setBrush(Qt::black);
+        painter.drawPolygon(triangle);
     }
 }
 
@@ -153,29 +176,14 @@ void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter
     for (const auto &player : _players) {
         if (!player)
             continue;
-        // qDebug() << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nDrawing player:" << player->getId() << "from team:" << player->getTeamId() << "selected team:" << (_selectedTeam ? _selectedTeam->getId() : -1) << "\n\n\n\n\n\n\n\n\n\n";
-        // Vérifie si le joueur appartient à l
         if (!_selectedTeam || player->getTeamId() != _selectedTeam->getId())
-            continue;
-        if (!player->isAlive())
             continue;
         if (y > area.bottom())
             break;
-        printPlayer(player, x, y, painter);
-        y += lineHeight;
-    }
-    for (const auto &player : _players) {
-        if (!player)
-            continue;
-        // qDebug() << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nDrawing player:" << player->getId() << "from team:" << player->getTeamId() << "selected team:" << (_selectedTeam ? _selectedTeam->getId() : -1) << "\n\n\n\n\n\n\n\n\n\n";
-        // Vérifie si le joueur appartient à l
-        if (!_selectedTeam || player->getTeamId() != _selectedTeam->getId())
-            continue;
         if (player->isAlive())
-            continue;
-        if (y > area.bottom())
-            break;
-        printDeadPlayer(player, x, y, painter);
+            printPlayer(player, x, y, painter);
+        else
+            printDeadPlayer(player, x, y, painter);
         y += lineHeight;
     }
 }
@@ -278,8 +286,13 @@ void worker::BoardWidget::setTeams(std::vector<std::shared_ptr<Game::Team>> team
 void worker::BoardWidget::addCircle(int x, int y)
 {
     circle c;
-    c.x = x;
-    c.y = y;
+    int squareSizeX = _boardWidth / _xSize;
+    int squareSizeY = height() / _ySize;
+    int squareSize = qMin(squareSizeX, squareSizeY);
+    int col = x * squareSize;
+    int row = y * squareSize;
+    c.x = col + squareSize / 2;
+    c.y = row + squareSize / 2;
     c.radius = qMin((_boardWidth / _xSize), (height() / _ySize)) / 2;
     _circles.push_back(c);
     update();
