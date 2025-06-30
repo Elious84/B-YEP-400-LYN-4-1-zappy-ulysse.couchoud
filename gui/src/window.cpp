@@ -238,7 +238,7 @@ void worker::BoardWidget::addCircle(int x, int y)
     circle c;
     c.x = x;
     c.y = y;
-    c.radius = _squareSize / 2;
+    c.radius = qMin((_boardWidth / _xSize), (height() / _ySize)) / 2;
     _circles.push_back(c);
     update();
 }
@@ -252,7 +252,7 @@ void worker::BoardWidget::drawCircles(QPaintEvent *event, QPainter &painter)
     for (std::size_t i = 0; i < _circles.size(); ) {
         auto &c = _circles[i];
         c.radius *= 1.2;
-        if (c.radius > _squareSize * 5) {
+        if (c.radius > qMin((_boardWidth / _xSize), (height() / _ySize)) * 5) {
             _circles.erase(_circles.begin() + i);
             continue;
         }
