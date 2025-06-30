@@ -10,7 +10,7 @@
 worker::BoardWidget::BoardWidget(int xsize, int ysize, std::shared_ptr<Game::Map> map, std::vector<std::shared_ptr<Game::Team>> teams, std::vector<std::shared_ptr<Game::Player>> players, QStringList messages, QWidget *parent)
     : QWidget(parent), _xSize(xsize), _ySize(ysize), _map(map), _teams(teams), _players(players), _messages(messages)
 {
-    setFixedSize(1920, 1080);
+    setFixedSize(1600, 900);
     setWindowTitle("Board Widget");
     show();
 }
@@ -113,6 +113,25 @@ void worker::BoardWidget::printPlayer(std::shared_ptr<Game::Player> player, int 
     painter.drawText(x, y, infoLine);
 }
 
+void worker::BoardWidget::printDeadPlayer(std::shared_ptr<Game::Player> player, int x, int y, QPainter &painter)
+{
+    QString infoLine = 
+        "ID:" + QString::number(player->getId()) +
+        " | Level:" + QString::number(player->getLevel()) +
+        " | Pos:" + QString::number(player->getX()) + "," + QString::number(player->getY()) +
+        " | Food:" + QString::number(player->getFood()) +
+        " | Linemate:" + QString::number(player->getLinemate()) +
+        " | Deraumere:" + QString::number(player->getDeraumere()) +
+        " | Sibur:" + QString::number(player->getSibur()) +
+        " | Mendiane:" + QString::number(player->getMendiane()) +
+        " | Phiras:" + QString::number(player->getPhiras()) +
+        " | Thystame:" + QString::number(player->getThystame());
+
+    painter.setPen(Qt::red);
+    painter.drawText(x, y, infoLine);
+    painter.setPen(Qt::black);
+}
+
 void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter)
 {
     Q_UNUSED(event);
@@ -132,11 +151,32 @@ void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter
     int x = area.left() + 5;
     int y = area.top() + lineHeight;
     for (const auto &player : _players) {
-        if (!player->isAlive() || player->getTeamId() != _selectedTeam->getId())
+        if (!player)
             continue;
-        if (y > area.bottom()) break;
+        // qDebug() << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nDrawing player:" << player->getId() << "from team:" << player->getTeamId() << "selected team:" << (_selectedTeam ? _selectedTeam->getId() : -1) << "\n\n\n\n\n\n\n\n\n\n";
+        // Vérifie si le joueur appartient à l
+        if (!_selectedTeam || player->getTeamId() != _selectedTeam->getId())
+            continue;
+        if (!player->isAlive())
+            continue;
+        if (y > area.bottom())
+            break;
         printPlayer(player, x, y, painter);
-        y += lineHeight; // ligne suivante
+        y += lineHeight;
+    }
+    for (const auto &player : _players) {
+        if (!player)
+            continue;
+        // qDebug() << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nDrawing player:" << player->getId() << "from team:" << player->getTeamId() << "selected team:" << (_selectedTeam ? _selectedTeam->getId() : -1) << "\n\n\n\n\n\n\n\n\n\n";
+        // Vérifie si le joueur appartient à l
+        if (!_selectedTeam || player->getTeamId() != _selectedTeam->getId())
+            continue;
+        if (player->isAlive())
+            continue;
+        if (y > area.bottom())
+            break;
+        printDeadPlayer(player, x, y, painter);
+        y += lineHeight;
     }
 }
 
@@ -225,12 +265,14 @@ void worker::BoardWidget::setTeams(std::vector<std::shared_ptr<Game::Team>> team
 
         connect(button, &QPushButton::clicked, this, [this, team]() {
             _selectedTeam = team;
-            update(); // Redessiner pour refléter le changement, par exemple dans drawSelectedTeam
+            QTimer::singleShot(0, this, [this]() {
+                this->update();
+            }); // Redessiner pour refléter le changement, par exemple dans drawSelectedTeam
         });
 
         y += buttonHeight + spacing;
     }
-    update();
+    this->update();
 }
 
 void worker::BoardWidget::addCircle(int x, int y)

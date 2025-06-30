@@ -42,6 +42,7 @@ namespace worker {
         void addMessage(QString message);
         void addPlayer(std::shared_ptr<Game::Player> player);
         void printPlayer(std::shared_ptr<Game::Player> player, int x, int y, QPainter &painter);
+        void printDeadPlayer(std::shared_ptr<Game::Player> player, int x, int y, QPainter &painter);
         void addCircle(int x, int y);
         void drawCircles(QPaintEvent *event, QPainter &painter);
 
