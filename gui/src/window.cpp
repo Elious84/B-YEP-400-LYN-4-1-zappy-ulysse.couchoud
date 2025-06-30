@@ -1,0 +1,382 @@
+/*
+** EPITECH PROJECT, 2025
+** zappy
+** File description:
+** window
+*/
+
+#include "../inc/worker.hpp"
+
+worker::BoardWidget::BoardWidget(int xsize, int ysize, std::shared_ptr<Game::Map> map, std::vector<std::shared_ptr<Game::Team>> teams, std::vector<std::shared_ptr<Game::Player>> players, QStringList messages, QWidget *parent)
+    : QWidget(parent), _xSize(xsize), _ySize(ysize), _map(map), _teams(teams), _players(players), _messages(messages)
+{
+    setFixedSize(1920, 1080);
+    setWindowTitle("Board Widget");
+    show();
+}
+
+void worker::BoardWidget::paintEvent(QPaintEvent *event)
+{
+    QPainter painter(this);
+    painter.fillRect(rect(), Qt::black);
+    painter.setBrush(Qt::white);
+    painter.setPen(Qt::black);
+
+    drawBoard(event, painter);
+    drawSelectedTeam(event, painter);
+    drawTeams(event, painter);
+    drawMessages(event, painter);
+    drawPlayers(event, painter);
+}
+
+void worker::BoardWidget::drawPlayers(QPaintEvent *event, QPainter &painter)
+{
+    Q_UNUSED(event);
+    int boardWidth = width() * 2 / 3;
+    int squareSizeX = boardWidth / _xSize;
+    int squareSizeY = height() / _ySize;
+    int squareSize = qMin(squareSizeX, squareSizeY);
+
+    // QFont font("Arial", 8, QFont::Bold);
+    // painter.setFont(font);
+    // QFontMetrics metrics(font);
+
+    for (const auto &player : _players) {
+        if (!player->isAlive())
+            continue;
+        int col = player->getX();
+        int row = player->getY();
+        int x = col * squareSize;
+        int y = row * squareSize;
+
+        int teamId = player->getTeamId();
+        QColor color;
+        switch (teamId % 6) {
+            case 0: color = Qt::red; break;
+            case 1: color = Qt::blue; break;
+            case 2: color = Qt::green; break;
+            case 3: color = Qt::yellow; break;
+            case 4: color = Qt::magenta; break;
+            case 5: color = Qt::cyan; break;
+        }
+
+        painter.setBrush(color);
+        painter.setPen(Qt::black);
+
+        // Centre du cercle dans la case
+        int cx = x + squareSize / 2;
+        int cy = y + squareSize / 2;
+        int radius = squareSize / 3;
+
+        painter.drawEllipse(QPoint(cx, cy), radius, radius);
+
+        // Optionnel : affiche l'ID du joueur à côté
+        // QString idStr = QString::number(player->getId());
+        // int textWidth = metrics.horizontalAdvance(idStr);
+        // painter.drawText(cx - textWidth / 2, cy + radius + metrics.height(), idStr);
+    }
+}
+
+void worker::BoardWidget::drawBoard(QPaintEvent *event, QPainter &painter)
+{
+    Q_UNUSED(event);
+    int boardWidth = width() * 2 / 3;
+    int squareSizeX = boardWidth / _xSize;
+    int squareSizeY = height() / _ySize;
+    int squareSize = qMin(squareSizeX, squareSizeY);
+    _squareSize = squareSize;
+    int offsetX = 0;
+    int offsetY = 0;
+
+    for (int row = 0; row < _ySize; ++row) {
+        for (int col = 0; col < _xSize; ++col) {
+            int x = offsetX + col * squareSize;
+            int y = offsetY + row * squareSize;
+            painter.drawRect(x, y, squareSize, squareSize);
+        }
+    }
+}
+
+void worker::BoardWidget::printPlayer(std::shared_ptr<Game::Player> player, int x, int y, QPainter &painter)
+{
+    QString infoLine = 
+        "ID: " + QString::number(player->getId()) +
+        " | Level: " + QString::number(player->getLevel()) +
+        " | Pos: " + QString::number(player->getX()) + "," + QString::number(player->getY()) +
+        " | Food: " + QString::number(player->getFood()) +
+        " | Linemate: " + QString::number(player->getLinemate()) +
+        " | Deraumere: " + QString::number(player->getDeraumere()) +
+        " | Sibur: " + QString::number(player->getSibur()) +
+        " | Mendiane: " + QString::number(player->getMendiane()) +
+        " | Phiras: " + QString::number(player->getPhiras()) +
+        " | Thystame: " + QString::number(player->getThystame()) +
+        " | Alive: " + (player->isAlive() ? "Yes" : "No");
+
+    painter.drawText(x, y, infoLine);
+}
+
+void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter)
+{
+    Q_UNUSED(event);
+    int teamSideWidth = width() / 3;
+    int teamSideHeight = height() * 2 / 3;
+    int teamOffsetX = width() * 2 / 3;
+    int teamOffsetY = 0;
+
+    QRect area(teamOffsetX, teamOffsetY, teamSideWidth, teamSideHeight);
+    painter.drawRect(area);
+    if (!_selectedTeam)
+        return;
+    QFont font("Arial", 8);
+    painter.setFont(font);
+    QFontMetrics metrics(font);
+    int lineHeight = metrics.height();
+    int x = area.left() + 5;
+    int y = area.top() + lineHeight;
+    for (const auto &player : _players) {
+        if (!player->isAlive() || player->getTeamId() != _selectedTeam->getId())
+            continue;
+        if (y > area.bottom()) break;
+        printPlayer(player, x, y, painter);
+        y += lineHeight; // ligne suivante
+    }
+}
+
+void worker::BoardWidget::drawTeams(QPaintEvent *event, QPainter &painter)
+{
+    Q_UNUSED(event);
+    int teamsSideWidth = width() / 3;
+    int teamsSideHeight = height() / 3;
+    int teamsOffsetX = width() * 2 / 3;
+    int teamsOffsetY = height() / 3;
+
+    QRect area(teamsOffsetX, teamsOffsetY, teamsSideWidth, teamsSideHeight);
+    painter.drawRect(area);
+}
+
+void worker::BoardWidget::drawMessages(QPaintEvent *event, QPainter &painter)
+{
+    Q_UNUSED(event);
+
+    int teamsSideWidth = width() / 3;
+    int teamsSideHeight = height() / 3;
+    int teamsOffsetX = width() * 2 / 3;
+    int teamsOffsetY = height() * 2 / 3;
+    QRect area(teamsOffsetX, teamsOffsetY, teamsSideWidth, teamsSideHeight);
+    painter.drawRect(area);
+
+    QFont font("Arial", 12);
+    painter.setFont(font);
+    QFontMetrics metrics(font);
+    int lineHeight = metrics.height();
+    int x = area.left() + 5;
+    int y = area.top() + lineHeight;
+    for (const QString &line : _messages) {
+        painter.drawText(x, y, line);
+        y += lineHeight;
+    }
+}
+
+void worker::BoardWidget::addMessage(QString message)
+{
+    _messages.append(message);
+
+    int teamsSideHeight = height() / 3;
+    QFont font("Arial", 12);
+    QFontMetrics metrics(font);
+    int lineHeight = metrics.height();
+
+    int maxLines = teamsSideHeight / lineHeight;
+    while (_messages.size() > maxLines) {
+        _messages.pop_front();
+    }
+    update();
+}
+
+void worker::BoardWidget::addPlayer(std::shared_ptr<Game::Player> player)
+{
+    _players.push_back(player);
+    update();
+}
+
+void worker::BoardWidget::setTeams(std::vector<std::shared_ptr<Game::Team>> teams)
+{
+    _teams = std::move(teams);
+    // Nettoyage
+    for (QPushButton *button : _clickTeamsList) {
+        button->deleteLater();
+    }
+    _clickTeamsList.clear();
+
+    // même que drawTeams
+    int teamsSideWidth = width() / 3;
+    int teamsSideHeight = height() / 3;
+    int teamsOffsetX = width() * 2 / 3;
+    int teamsOffsetY = height() / 3;
+    QRect area(teamsOffsetX, teamsOffsetY, teamsSideWidth, teamsSideHeight);
+
+    int buttonHeight = 30;
+    int spacing = 5;
+    int y = area.top() + spacing;
+
+    for (const auto &team : _teams) {
+        QPushButton *button = new QPushButton(team->getName(), this);
+        button->setGeometry(area.left() + spacing, y, area.width() - 2 * spacing, buttonHeight);
+        button->show();
+        _clickTeamsList.push_back(button);
+
+        connect(button, &QPushButton::clicked, this, [this, team]() {
+            _selectedTeam = team;
+            update(); // Redessiner pour refléter le changement, par exemple dans drawSelectedTeam
+        });
+
+        y += buttonHeight + spacing;
+    }
+    update();
+}
+
+void worker::BoardWidget::addCircle(int x, int y)
+{
+    circle c;
+    c.x = x;
+    c.y = y;
+    c.radius = _squareSize / 2;
+    _circles.push_back(c);
+    update();
+}
+
+void worker::BoardWidget::drawCircles(QPaintEvent *event, QPainter &painter)
+{
+    Q_UNUSED(event);
+    painter.setPen(Qt::red);
+    painter.setBrush(Qt::NoBrush);
+
+    for (std::size_t i = 0; i < _circles.size(); ) {
+        auto &c = _circles[i];
+        c.radius *= 1.2;
+        if (c.radius > _squareSize * 5) {
+            _circles.erase(_circles.begin() + i);
+            continue;
+        }
+        painter.drawEllipse(QPoint(c.x, c.y), c.radius, c.radius);
+        ++i;
+    }
+}
+
+// worker::MainWidget::MainWidget(QWidget *parent, int boardW, int boardH, std::shared_ptr<Game::Map> map)
+    // : QWidget(parent)
+// {
+    // Widgets
+    // _board = new BoardWidget(boardW, boardH, map);
+    // _teamInfo = new TeamWidget();
+    // _teamList = new TeamListWidget(teams);
+    // _commands = new CommandWidget();
+    // _resources = new ResourcesWidget();
+// 
+    // auto *rightLayout = new QVBoxLayout;
+    // rightLayout->addWidget(_teamInfo, 2);  // ratio
+    // rightLayout->addWidget(_teamList, 2);
+    // 
+    // auto *bottomRightLayout = new QHBoxLayout;
+    // bottomRightLayout->addWidget(_commands, 1);
+    // bottomRightLayout->addWidget(_resources, 1);
+// 
+    // rightLayout->addLayout(bottomRightLayout, 1);
+// 
+    // Global layout
+    // auto *mainLayout = new QHBoxLayout(this);
+    // mainLayout->addWidget(_board, 2);        // 2/3 pour la map
+    // mainLayout->addLayout(rightLayout, 1);   // 1/3 pour le reste
+// 
+    // setLayout(mainLayout);
+    // Connexion de la sélection
+    // connect(_teamList, &TeamListWidget::teamSelected, _teamInfo, &TeamWidget::updateTeamInfo);
+// }
+// 
+// worker::BoardWidget::BoardWidget(int xsize, int ysize, std::shared_ptr<Game::Map> map, QWidget *parent)
+    // : QWidget(parent), _xSize(xsize), _ySize(ysize), _map(std::move(map))
+// {
+    // generateCells();
+    // setMinimumSize(600, 600); // pour qu’il ait une taille raisonnable
+// }
+// 
+// void worker::BoardWidget::generateCells()
+// {
+    // _cells.clear();
+    // for (int y = 0; y < _ySize; ++y) {
+        // for (int x = 0; x < _xSize; ++x) {
+            // _cells.emplace_back(x, y); // Cell doit stocker ses coordonnées logiques
+        // }
+    // }
+// }
+// 
+// QRect worker::BoardWidget::cellRect(int x, int y) const
+// {
+    // int boardWidth = width() * 2 / 3;
+    // int squareSizeX = boardWidth / _xSize;
+    // int squareSizeY = height() / _ySize;
+    // int squareSize = qMin(squareSizeX, squareSizeY);
+    // return QRect(x * squareSize, y * squareSize, squareSize, squareSize);
+// }
+// 
+// void worker::BoardWidget::paintEvent(QPaintEvent *event)
+// {
+    // Q_UNUSED(event);
+// 
+    // QPainter painter(this);
+    // painter.fillRect(rect(), Qt::black);
+// 
+    // painter.setPen(Qt::gray);
+    // painter.setBrush(Qt::white);
+// 
+    // for (const auto &cell : _cells) {
+        // QRect rect = cellRect(cell.x(), cell.y());
+        // painter.drawRect(rect);
+    // }
+// }
+// 
+// void worker::BoardWidget::mousePressEvent(QMouseEvent *event)
+// {
+    // int cellWidth = width() / _xSize;
+    // int cellHeight = height() / _ySize;
+// 
+    // int x = event->x() / cellWidth;
+    // int y = event->y() / cellHeight;
+// 
+    // if (x >= 0 && x < _xSize && y >= 0 && y < _ySize) {
+        // std::cout << "Clicked on cell (" << x << ", " << y << ")" << std::endl;
+    // }
+// }
+// 
+// worker::TeamWidget::TeamWidget(const std::vector<std::shared_ptr<Game::Team>> &teams, QWidget *parent)
+    // : QWidget(parent), _teams(teams)
+// {
+    // auto *layout = new QVBoxLayout(this);
+// 
+    // _listWidget = new QListWidget(this);
+    // _selectedLabel = new QLabel("No team selected", this);
+// 
+    // for (const auto &team : _teams) {
+        // auto *item = new QListWidgetItem(team->getName(), _listWidget);
+        // item->setData(Qt::UserRole, QVariant::fromValue(static_cast<void *>(team.get()))); // optionnel
+    // }
+    // connect(_listWidget, &QListWidget::itemClicked, this, &TeamWidget::onTeamSelected);
+    // layout->addWidget(new QLabel("Liste des équipes :", this));
+    // layout->addWidget(_listWidget);
+    // layout->addWidget(_selectedLabel);
+    // setLayout(layout);
+// }
+// 
+// void worker::TeamWidget::onTeamSelected(QListWidgetItem *item)
+// {
+    // QString name = item->text();
+    // _selectedLabel->setText("Équipe sélectionnée : " + name);
+// 
+    // for (const auto &team : _teams) {
+        // if (team->getName() == name) {
+            // emit teamSelected(team);  // Signal -> MainWidget
+            // break;
+        // }
+    // }
+// }
+// 
