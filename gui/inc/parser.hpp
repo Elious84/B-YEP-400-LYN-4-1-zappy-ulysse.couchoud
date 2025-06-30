@@ -133,6 +133,13 @@ namespace Game {
             };
             int getX() const { return _x; };
             int getY() const { return _y; };
+            int getFood() const { return _food; }
+            int getLinemate() const { return _linemate; }
+            int getDeraumere() const { return _deraumere; }
+            int getSibur() const { return _sibur; }
+            int getMendiane() const { return _mendiane; }
+            int getPhiras() const { return _phiras; }
+            int getThystame() const { return _thystame; }
             void drawTile() const
             {
                 printf("Tile at (%d, %d): Food: %d, Linemate: %d, Deraumere: %d, Sibur: %d, Mendiane: %d, Phiras: %d, Thystame: %d\n",

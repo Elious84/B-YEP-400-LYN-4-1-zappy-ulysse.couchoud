@@ -10,7 +10,7 @@
 worker::BoardWidget::BoardWidget(int xsize, int ysize, std::shared_ptr<Game::Map> map, std::vector<std::shared_ptr<Game::Team>> teams, std::vector<std::shared_ptr<Game::Player>> players, QStringList messages, QWidget *parent)
     : QWidget(parent), _xSize(xsize), _ySize(ysize), _map(map), _teams(teams), _players(players), _messages(messages)
 {
-    setFixedSize(1920, 1080);
+    setFixedSize(1600, 900);
     setWindowTitle("Board Widget");
     show();
 }
@@ -77,21 +77,55 @@ void worker::BoardWidget::drawPlayers(QPaintEvent *event, QPainter &painter)
     }
 }
 
+void worker::BoardWidget::printRes(QPainter &painter, Game::Tiles tile, int x, int y)
+{
+    QString food QString::number(tile.getFood());
+    painter.drawText(x, y, food);
+    QString lm QString::number(tile.getLinemate());
+    painter.drawText(x, y, lm);
+}
+
 void worker::BoardWidget::drawBoard(QPaintEvent *event, QPainter &painter)
 {
     Q_UNUSED(event);
+    int boardSize = _xSize * _ySize;
     int squareSizeX = (width() * 2 / 3) / _xSize;
     int squareSizeY = height() / _ySize;
     int squareSize = qMin(squareSizeX, squareSizeY);
     _boardWidth = squareSize * _xSize;
     int offsetX = 0;
     int offsetY = 0;
+    QFont font("Arial", 4);
+    painter.setFont(font);
+    QFontMetrics metrics(font);
+    int lineHeight = metrics.height();
+    int x2 = 0;
+    int y2 = 0;
+    std::vector<Game::Tiles> tiles = _map->getTiles();
+    int c = 0;
 
     for (int row = 0; row < _ySize; ++row) {
         for (int col = 0; col < _xSize; ++col) {
             int x = offsetX + col * squareSize;
             int y = offsetY + row * squareSize;
-            painter.drawRect(x, y, squareSize, squareSize);
+            QRect cell(x, y, squareSize, squareSize);
+            painter.drawRect(cell);
+            x2 = cell.left() + 2;
+            y2 = cell.top() + lineHeight;
+
+            for (int i = 0; i < 7; i++) {
+                QString infoLine = 
+                    QString::number(tiles[c].getFood()) + "\n" +
+                    QString::number(tiles[c].getLinemate()) + "\n" +
+                    QString::number(tiles[c].getDeraumere()) + "\n" +
+                    QString::number(tiles[c].getSibur()) + "\n" +
+                    QString::number(tiles[c].getMendiane()) + "\n" +
+                    QString::number(tiles[c].getPhiras()) + "\n" +
+                    QString::number(tiles[c].getThystame());
+                painter.drawText(x2, y2, infoLine);
+            }
+            if (c <= boardSize) c++;
+            else c = 0;
         }
     }
 }

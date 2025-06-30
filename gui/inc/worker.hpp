@@ -44,6 +44,7 @@ namespace worker {
         void printPlayer(std::shared_ptr<Game::Player> player, int x, int y, QPainter &painter);
         void addCircle(int x, int y);
         void drawCircles(QPaintEvent *event, QPainter &painter);
+        void printRes(QPainter &painter, Game::Tiles tile);
 
     protected:
         void paintEvent(QPaintEvent *event) override;
