@@ -26,7 +26,7 @@
 #define MAX_CLIENTS 50
 #define MAX_TEAMS 10
 #define TCP_BUFFER_SIZE 4096
-#define MAX_PENDING_COMMANDS 10
+#define MAX_PENDING_COMMANDS 1000
 
 // Densités des ressources selon PDF page 3
 static const double RESOURCE_DENSITY[7] = {

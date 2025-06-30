@@ -7,13 +7,31 @@
 
 #include "../inc/my_server.h"
 
+static int get_command_type(const char *cmd)
+{
+    if (strcmp(cmd, "Forward") == 0) return 1;
+    if (strcmp(cmd, "Right") == 0) return 2;
+    if (strcmp(cmd, "Left") == 0) return 3;
+    if (strcmp(cmd, "Look") == 0) return 4;
+    if (strcmp(cmd, "Inventory") == 0) return 5;
+    if (strcmp(cmd, "Broadcast") == 0) return 6;
+    if (strcmp(cmd, "Connect_nbr") == 0) return 7;
+    if (strcmp(cmd, "Fork") == 0) return 8;
+    if (strcmp(cmd, "Eject") == 0) return 9;
+    if (strcmp(cmd, "Take") == 0) return 10;
+    if (strcmp(cmd, "Set") == 0) return 11;
+    if (strcmp(cmd, "Incantation") == 0) return 12;
+    return 0; // Unknown command
+}
+
 void run_server(server_t *server)
 {
     printf("Server running on port %d\n", server->port);
 
     while (server->game_running) {
-        int poll_count = poll(server->fds, server->nb_clients + 1, 1000);
-
+        int poll_timeout = 2000 / server->freq; // Convertir en millisecondes
+        int poll_count = poll(server->fds, server->nb_clients + 1, poll_timeout);
+        //printf("Polling... %d clients connected\n", server->nb_clients);
         if (poll_count < 0) {
             perror("poll");
             break;
@@ -111,6 +129,7 @@ void handle_client_request(server_t *server, int client_index)
     }
 
     buffer[bytes_read] = '\0';
+    //printf("\ntcp_buffer: %s\n\n", buffer);
 
     // Vérifier l'espace disponible dans le buffer TCP
     size_t remaining = TCP_BUFFER_SIZE - client->tcp_buffer_len - 1;
@@ -228,7 +247,6 @@ void execute_pending_commands(server_t *server)
                     num_participants++;
                 }
             }
-
             if (num_participants > 0) {
                 complete_incantation(server, participants, num_participants);
             } else {
@@ -244,32 +262,47 @@ void execute_pending_commands(server_t *server)
                 client->pending_commands--;
 
                 // Exécuter la commande appropriée
-                if (strcmp(cmd->cmd, "Forward") == 0) {
-                    cmd_forward(server, client);
-                } else if (strcmp(cmd->cmd, "Right") == 0) {
-                    cmd_right(server, client);
-                } else if (strcmp(cmd->cmd, "Left") == 0) {
-                    cmd_left(server, client);
-                } else if (strcmp(cmd->cmd, "Look") == 0) {
-                    cmd_look(server, client);
-                } else if (strcmp(cmd->cmd, "Inventory") == 0) {
-                    cmd_inventory(server, client);
-                } else if (strcmp(cmd->cmd, "Broadcast") == 0) {
-                    cmd_broadcast(server, client, cmd->args);
-                } else if (strcmp(cmd->cmd, "Connect_nbr") == 0) {
-                    cmd_connect_nbr(server, client);
-                } else if (strcmp(cmd->cmd, "Fork") == 0) {
-                    cmd_fork(server, client);
-                } else if (strcmp(cmd->cmd, "Eject") == 0) {
-                    cmd_eject(server, client);
-                } else if (strcmp(cmd->cmd, "Take") == 0) {
-                    cmd_take(server, client, cmd->args);
-                } else if (strcmp(cmd->cmd, "Set") == 0) {
-                    cmd_set(server, client, cmd->args);
-                } else if (strcmp(cmd->cmd, "Incantation") == 0) {
-                    start_incantation(server, client);
-                } else {
-                    send_response(client, "ko\n");
+                int cmd_type = get_command_type(cmd->cmd);
+                switch (cmd_type) {
+                    case 1: // Forward
+                        cmd_forward(server, client);
+                        break;
+                    case 2: // Right
+                        cmd_right(server, client);
+                        break;
+                    case 3: // Left
+                        cmd_left(server, client);
+                        break;
+                    case 4: // Look
+                        cmd_look(server, client);
+                        break;
+                    case 5: // Inventory
+                        cmd_inventory(server, client);
+                        break;
+                    case 6: // Broadcast
+                        cmd_broadcast(server, client, cmd->args);
+                        break;
+                    case 7: // Connect_nbr
+                        cmd_connect_nbr(server, client);
+                        break;
+                    case 8: // Fork
+                        cmd_fork(server, client);
+                        break;
+                    case 9: // Eject
+                        cmd_eject(server, client);
+                        break;
+                    case 10: // Take
+                        cmd_take(server, client, cmd->args);
+                        break;
+                    case 11: // Set
+                        cmd_set(server, client, cmd->args);
+                        break;
+                    case 12: // Incantation
+                        start_incantation(server, client);
+                        break;
+                    default:
+                        send_response(client, "ko\n");
+                        break;
                 }
 
                 // Libérer la mémoire de la commande
@@ -280,6 +313,9 @@ void execute_pending_commands(server_t *server)
                 free(cmd);
             }
         }
+        //printf("Client %d (%s) has %d pending commands\n",
+        //    client->player_id, client->team_name ? client->team_name : "None",
+        //    client->pending_commands);
     }
 }
 

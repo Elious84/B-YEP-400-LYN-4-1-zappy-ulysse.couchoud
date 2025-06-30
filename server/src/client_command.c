@@ -123,6 +123,7 @@ void cmd_look(server_t *server, client_t *client)
     }
 
     strcat(response, "]\n");
+    //printf("Look response: %s", response);
     send_response(client, response);
 }
 
@@ -135,7 +136,7 @@ void cmd_inventory(server_t *server __attribute__((unused)), client_t *client)
         client->resources[DERAUMERE], client->resources[SIBUR],
         client->resources[MENDIANE], client->resources[PHIRAS],
         client->resources[THYSTAME]);
-
+    //printf("Inventory response: %s", response);
     send_response(client, response);
 }
 
@@ -218,6 +219,7 @@ void cmd_broadcast(server_t *server, client_t *client, char *message)
             char broadcast_msg[512];
             snprintf(broadcast_msg, sizeof(broadcast_msg), "message %d, %s\n",
                 direction, message);
+            //printf("Broadcasting to client %d: %s", target->player_id, broadcast_msg);
             send_response(target, broadcast_msg);
         }
     }

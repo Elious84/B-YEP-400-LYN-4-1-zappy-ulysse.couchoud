@@ -35,7 +35,9 @@ bool check_incantation_requirements(server_t *server, client_t *client,
     int req_thystame = INCANTATION_REQUIREMENTS[level - 1][6];
 
     // Compter les participants valides
-    *num_participants = 0;
+    //if pour ne pas remettre a zero quand on vérifie les participants a la fin de l'incantation
+    if (!client->is_busy && client->is_authenticated && !client->is_gui)
+        *num_participants = 0;
     for (int i = 0; i < server->nb_clients; i++) {
         client_t *other = &server->clients[i];
         if (other->x == client->x && other->y == client->y
