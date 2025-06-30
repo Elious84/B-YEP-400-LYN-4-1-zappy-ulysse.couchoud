@@ -80,11 +80,10 @@ void worker::BoardWidget::drawPlayers(QPaintEvent *event, QPainter &painter)
 void worker::BoardWidget::drawBoard(QPaintEvent *event, QPainter &painter)
 {
     Q_UNUSED(event);
-    int boardWidth = width() * 2 / 3;
-    int squareSizeX = boardWidth / _xSize;
+    int squareSizeX = (width() * 2 / 3) / _xSize;
     int squareSizeY = height() / _ySize;
     int squareSize = qMin(squareSizeX, squareSizeY);
-    _squareSize = squareSize;
+    _boardWidth = squareSize * _xSize;
     int offsetX = 0;
     int offsetY = 0;
 
@@ -100,17 +99,16 @@ void worker::BoardWidget::drawBoard(QPaintEvent *event, QPainter &painter)
 void worker::BoardWidget::printPlayer(std::shared_ptr<Game::Player> player, int x, int y, QPainter &painter)
 {
     QString infoLine = 
-        "ID: " + QString::number(player->getId()) +
-        " | Level: " + QString::number(player->getLevel()) +
-        " | Pos: " + QString::number(player->getX()) + "," + QString::number(player->getY()) +
-        " | Food: " + QString::number(player->getFood()) +
-        " | Linemate: " + QString::number(player->getLinemate()) +
-        " | Deraumere: " + QString::number(player->getDeraumere()) +
-        " | Sibur: " + QString::number(player->getSibur()) +
-        " | Mendiane: " + QString::number(player->getMendiane()) +
-        " | Phiras: " + QString::number(player->getPhiras()) +
-        " | Thystame: " + QString::number(player->getThystame()) +
-        " | Alive: " + (player->isAlive() ? "Yes" : "No");
+        "ID:" + QString::number(player->getId()) +
+        " | Level:" + QString::number(player->getLevel()) +
+        " | Pos:" + QString::number(player->getX()) + "," + QString::number(player->getY()) +
+        " | Food:" + QString::number(player->getFood()) +
+        " | Linemate:" + QString::number(player->getLinemate()) +
+        " | Deraumere:" + QString::number(player->getDeraumere()) +
+        " | Sibur:" + QString::number(player->getSibur()) +
+        " | Mendiane:" + QString::number(player->getMendiane()) +
+        " | Phiras:" + QString::number(player->getPhiras()) +
+        " | Thystame:" + QString::number(player->getThystame());
 
     painter.drawText(x, y, infoLine);
 }
@@ -118,9 +116,9 @@ void worker::BoardWidget::printPlayer(std::shared_ptr<Game::Player> player, int 
 void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter)
 {
     Q_UNUSED(event);
-    int teamSideWidth = width() / 3;
+    int teamSideWidth = width() - _boardWidth;
     int teamSideHeight = height() * 2 / 3;
-    int teamOffsetX = width() * 2 / 3;
+    int teamOffsetX = _boardWidth;
     int teamOffsetY = 0;
 
     QRect area(teamOffsetX, teamOffsetY, teamSideWidth, teamSideHeight);
@@ -145,9 +143,9 @@ void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter
 void worker::BoardWidget::drawTeams(QPaintEvent *event, QPainter &painter)
 {
     Q_UNUSED(event);
-    int teamsSideWidth = width() / 3;
+    int teamsSideWidth = width() - _boardWidth;
     int teamsSideHeight = height() / 3;
-    int teamsOffsetX = width() * 2 / 3;
+    int teamsOffsetX = _boardWidth;;
     int teamsOffsetY = height() / 3;
 
     QRect area(teamsOffsetX, teamsOffsetY, teamsSideWidth, teamsSideHeight);
@@ -158,9 +156,9 @@ void worker::BoardWidget::drawMessages(QPaintEvent *event, QPainter &painter)
 {
     Q_UNUSED(event);
 
-    int teamsSideWidth = width() / 3;
+    int teamsSideWidth = width() - _boardWidth;
     int teamsSideHeight = height() / 3;
-    int teamsOffsetX = width() * 2 / 3;
+    int teamsOffsetX = _boardWidth;;
     int teamsOffsetY = height() * 2 / 3;
     QRect area(teamsOffsetX, teamsOffsetY, teamsSideWidth, teamsSideHeight);
     painter.drawRect(area);
@@ -209,9 +207,9 @@ void worker::BoardWidget::setTeams(std::vector<std::shared_ptr<Game::Team>> team
     _clickTeamsList.clear();
 
     // même que drawTeams
-    int teamsSideWidth = width() / 3;
+    int teamsSideWidth = width() - _boardWidth;
     int teamsSideHeight = height() / 3;
-    int teamsOffsetX = width() * 2 / 3;
+    int teamsOffsetX = _boardWidth;;
     int teamsOffsetY = height() / 3;
     QRect area(teamsOffsetX, teamsOffsetY, teamsSideWidth, teamsSideHeight);
 
