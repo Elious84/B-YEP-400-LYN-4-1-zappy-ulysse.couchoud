@@ -97,6 +97,24 @@ void worker::BoardWidget::drawBoard(QPaintEvent *event, QPainter &painter)
     }
 }
 
+void worker::BoardWidget::printPlayer(std::shared_ptr<Game::Player> player, int x, int y, QPainter &painter)
+{
+    QString infoLine = 
+        "ID: " + QString::number(player->getId()) +
+        " | Level: " + QString::number(player->getLevel()) +
+        " | Pos: " + QString::number(player->getX()) + "," + QString::number(player->getY()) +
+        " | Food: " + QString::number(player->getFood()) +
+        " | Linemate: " + QString::number(player->getLinemate()) +
+        " | Deraumere: " + QString::number(player->getDeraumere()) +
+        " | Sibur: " + QString::number(player->getSibur()) +
+        " | Mendiane: " + QString::number(player->getMendiane()) +
+        " | Phiras: " + QString::number(player->getPhiras()) +
+        " | Thystame: " + QString::number(player->getThystame()) +
+        " | Alive: " + (player->isAlive() ? "Yes" : "No");
+
+    painter.drawText(x, y, infoLine);
+}
+
 void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter)
 {
     Q_UNUSED(event);
@@ -107,18 +125,9 @@ void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter
 
     QRect area(teamOffsetX, teamOffsetY, teamSideWidth, teamSideHeight);
     painter.drawRect(area);
-    // QFont font("Arial", 12);
-    // painter.setFont(font);
-    // QFontMetrics metrics(font);
-    // int lineHeight = metrics.height();
-    // int x = area.left() + 5;
-    // int y = area.top() + lineHeight;
-    // if (_selectedTeam) {
-    //     painter.drawText(x, y, "Équipe sélectionnée : " + _selectedTeam->getName());
-    // }
     if (!_selectedTeam)
         return;
-    QFont font("Arial", 12);
+    QFont font("Arial", 8);
     painter.setFont(font);
     QFontMetrics metrics(font);
     int lineHeight = metrics.height();
@@ -128,8 +137,7 @@ void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter
         if (!player->isAlive() || player->getTeamId() != _selectedTeam->getId())
             continue;
         if (y > area.bottom()) break;
-        QString id = "ID joueur :" + QString::number(player->getId());
-        painter.drawText(x, y, id);
+        printPlayer(player, x, y, painter);
         y += lineHeight; // ligne suivante
     }
 }

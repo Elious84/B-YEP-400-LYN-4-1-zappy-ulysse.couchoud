@@ -29,6 +29,13 @@ namespace Game {
             int getX() const { return _x; };
             int getY() const { return _y; };
             int getTeamId() const { return _teamId; };
+            int getFood() const { return _food; }
+            int getLinemate() const { return _linemate; }
+            int getDeraumere() const { return _deraumere; }
+            int getSibur() const { return _sibur; }
+            int getMendiane() const { return _mendiane; }
+            int getPhiras() const { return _phiras; }
+            int getThystame() const { return _thystame; }
             Direction getOrientation() const { return _orientation; };
             void setLevel(int level) { _level = level; };
             void setX(int x) { _x = x; };
