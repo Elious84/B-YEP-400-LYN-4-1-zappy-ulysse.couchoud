@@ -3,13 +3,13 @@ CXX = g++
 CXXFLAGS = -Wall -Wextra -Werror -I./include -I./include/gui -std=c++11 -g3 -fPIC
 QTFLAGS = `pkg-config --cflags --libs Qt5Widgets Qt5Network` -lGL -lpthread
 
-GUI_SRCS = gui/src/main.cpp \
-		   gui/src/client.cpp \
-		   gui/src/worker.cpp \
-		   gui/src/window.cpp \
-		   gui/src/protocol.cpp \
-		   gui/src/moc_worker.cpp  \
-		   gui/src/moc_client.cpp
+GUI_SRCS = ./src/main.cpp \
+		   ./src/client.cpp \
+		   ./src/worker.cpp \
+		   ./src/window.cpp \
+		   ./src/protocol.cpp \
+		   ./src/moc_worker.cpp  \
+		   ./src/moc_client.cpp
 
 GUI_OBJS = $(GUI_SRCS:.cpp=.o)
 GUI_DEPS = $(GUI_SRCS:.cpp=.d)
@@ -19,13 +19,13 @@ GUI_DEPS = $(GUI_SRCS:.cpp=.d)
 all: zappy_gui
 
 # GUI compilation
-zappy_gui: gui/src/moc_client.cpp gui/src/moc_worker.cpp gui
+zappy_gui: ./src/moc_client.cpp ./src/moc_worker.cpp gui
 
-gui/src/moc_client.cpp: gui/inc/client.hpp
-	moc gui/inc/client.hpp -o gui/src/moc_client.cpp
+./src/moc_client.cpp: ./inc/client.hpp
+	moc ./inc/client.hpp -o ./src/moc_client.cpp
 
-gui/src/moc_worker.cpp: gui/inc/worker.hpp
-	moc gui/inc/worker.hpp -o gui/src/moc_worker.cpp
+./src/moc_worker.cpp: ./inc/worker.hpp
+	moc ./inc/worker.hpp -o ./src/moc_worker.cpp
 
 gui: $(GUI_SRCS)
 	$(CXX) $(CXXFLAGS) -o zappy_gui $(GUI_SRCS) $(QTFLAGS)
