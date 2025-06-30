@@ -28,6 +28,7 @@ void worker::BoardWidget::paintEvent(QPaintEvent *event)
     drawMessages(event, painter);
     drawPlayers(event, painter);
     drawCircles(event, painter);
+    drawSquares(event, painter);
 }
 
 void worker::BoardWidget::drawPlayers(QPaintEvent *event, QPainter &painter)
@@ -298,10 +299,30 @@ void worker::BoardWidget::addCircle(int x, int y)
     update();
 }
 
+void worker::BoardWidget::addSquares(int x, int y)
+{
+    square s;
+    int squareSizeX = _boardWidth / _xSize;
+    int squareSizeY = height() / _ySize;
+    int squareSize = qMin(squareSizeX, squareSizeY);
+
+    int col = x * squareSize;
+    int row = y * squareSize;
+
+    s.x = col;
+    s.y = row;
+    s.X = x;
+    s.Y = y;
+    s.size = squareSize;
+
+    _squares.push_back(s);
+    update();
+}
+
 void worker::BoardWidget::drawCircles(QPaintEvent *event, QPainter &painter)
 {
     Q_UNUSED(event);
-    painter.setPen(Qt::red);
+    painter.setPen(Qt::green);
     painter.setBrush(Qt::NoBrush);
 
     for (std::size_t i = 0; i < _circles.size(); ) {
@@ -312,6 +333,32 @@ void worker::BoardWidget::drawCircles(QPaintEvent *event, QPainter &painter)
             continue;
         }
         painter.drawEllipse(QPoint(c.x, c.y), c.radius, c.radius);
+        ++i;
+    }
+}
+
+void worker::BoardWidget::eraseSquares(int x, int y)
+{
+    for (std::size_t i = 0; i < _squares.size(); ) {
+        auto &s = _squares[i];
+        if (s.X == x && s.Y == y) {
+            _squares.erase(_squares.begin() + i);
+            return;
+        }
+    }
+}
+
+void worker::BoardWidget::drawSquares(QPaintEvent *event, QPainter &painter)
+{
+    Q_UNUSED(event);
+    painter.setPen(Qt::red);
+    painter.setBrush(Qt::NoBrush);
+
+    for (std::size_t i = 0; i < _squares.size(); ) {
+        auto &s = _squares[i];
+        s.size *= 1.2;
+        QRect rect(s.x, s.y, s.size, s.size);
+        painter.drawRect(rect);
         ++i;
     }
 }

@@ -123,13 +123,13 @@ void worker::Worker::Pbc(QStringList words)
 void worker::Worker::Pic(QStringList words)
 {
     qDebug() << "Incantation de la case :" << words[1] << words[2];
-    // implementation visualisation incantation
+    _board->addSquares(words[1].toInt(), words[2].toInt());
 }
 
 void worker::Worker::Pie(QStringList words)
 {
     qDebug() << "Incantation finie pour la case :" << words[1] << words[2];
-    // implementation fin incantation
+    _board->eraseSquares(words[1].toInt(), words[2].toInt());
 }
 
 void worker::Worker::Pfk(QStringList words)
