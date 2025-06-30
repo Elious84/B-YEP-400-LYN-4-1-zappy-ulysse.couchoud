@@ -27,6 +27,8 @@ void worker::BoardWidget::paintEvent(QPaintEvent *event)
     drawTeams(event, painter);
     drawMessages(event, painter);
     drawPlayers(event, painter);
+    drawCircles(event, painter);
+    drawSquares(event, painter);
 }
 
 void worker::BoardWidget::drawPlayers(QPaintEvent *event, QPainter &painter)
@@ -69,11 +71,33 @@ void worker::BoardWidget::drawPlayers(QPaintEvent *event, QPainter &painter)
         int radius = squareSize / 3;
 
         painter.drawEllipse(QPoint(cx, cy), radius, radius);
-
-        // Optionnel : affiche l'ID du joueur à côté
-        // QString idStr = QString::number(player->getId());
-        // int textWidth = metrics.horizontalAdvance(idStr);
-        // painter.drawText(cx - textWidth / 2, cy + radius + metrics.height(), idStr);
+        Game::Direction orientation = player->getOrientation();
+        QPolygon triangle;
+        int arrowSize = radius / 2;
+        switch (orientation) {
+            case Game::Direction::NORTH:
+                triangle << QPoint(cx, cy - radius + 2)
+                        << QPoint(cx + arrowSize, cy)
+                        << QPoint(cx - arrowSize, cy);
+                break;
+            case Game::Direction::EAST:
+                triangle << QPoint(cx + radius - 2, cy)
+                        << QPoint(cx, cy - arrowSize)
+                        << QPoint(cx, cy + arrowSize);
+                break;
+            case Game::Direction::SOUTH:
+                triangle << QPoint(cx, cy + radius - 2)
+                        << QPoint(cx - arrowSize, cy)
+                        << QPoint(cx + arrowSize, cy);
+                break;
+            case Game::Direction::WEST:
+                triangle << QPoint(cx - radius + 2, cy)
+                        << QPoint(cx, cy - arrowSize)
+                        << QPoint(cx, cy + arrowSize);
+                break;
+        }
+        painter.setBrush(Qt::black);
+        painter.drawPolygon(triangle);
     }
 }
 
@@ -147,6 +171,25 @@ void worker::BoardWidget::printPlayer(std::shared_ptr<Game::Player> player, int 
     painter.drawText(x, y, infoLine);
 }
 
+void worker::BoardWidget::printDeadPlayer(std::shared_ptr<Game::Player> player, int x, int y, QPainter &painter)
+{
+    QString infoLine = 
+        "ID:" + QString::number(player->getId()) +
+        " | Level:" + QString::number(player->getLevel()) +
+        " | Pos:" + QString::number(player->getX()) + "," + QString::number(player->getY()) +
+        " | Food:" + QString::number(player->getFood()) +
+        " | Linemate:" + QString::number(player->getLinemate()) +
+        " | Deraumere:" + QString::number(player->getDeraumere()) +
+        " | Sibur:" + QString::number(player->getSibur()) +
+        " | Mendiane:" + QString::number(player->getMendiane()) +
+        " | Phiras:" + QString::number(player->getPhiras()) +
+        " | Thystame:" + QString::number(player->getThystame());
+
+    painter.setPen(Qt::red);
+    painter.drawText(x, y, infoLine);
+    painter.setPen(Qt::black);
+}
+
 void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter)
 {
     Q_UNUSED(event);
@@ -166,11 +209,17 @@ void worker::BoardWidget::drawSelectedTeam(QPaintEvent *event, QPainter &painter
     int x = area.left() + 5;
     int y = area.top() + lineHeight;
     for (const auto &player : _players) {
-        if (!player->isAlive() || player->getTeamId() != _selectedTeam->getId())
+        if (!player)
             continue;
-        if (y > area.bottom()) break;
-        printPlayer(player, x, y, painter);
-        y += lineHeight; // ligne suivante
+        if (!_selectedTeam || player->getTeamId() != _selectedTeam->getId())
+            continue;
+        if (y > area.bottom())
+            break;
+        if (player->isAlive())
+            printPlayer(player, x, y, painter);
+        else
+            printDeadPlayer(player, x, y, painter);
+        y += lineHeight;
     }
 }
 
@@ -259,28 +308,55 @@ void worker::BoardWidget::setTeams(std::vector<std::shared_ptr<Game::Team>> team
 
         connect(button, &QPushButton::clicked, this, [this, team]() {
             _selectedTeam = team;
-            update(); // Redessiner pour refléter le changement, par exemple dans drawSelectedTeam
+            QTimer::singleShot(0, this, [this]() {
+                this->update();
+            }); // Redessiner pour refléter le changement, par exemple dans drawSelectedTeam
         });
 
         y += buttonHeight + spacing;
     }
-    update();
+    this->update();
 }
 
 void worker::BoardWidget::addCircle(int x, int y)
 {
     circle c;
-    c.x = x;
-    c.y = y;
+    int squareSizeX = _boardWidth / _xSize;
+    int squareSizeY = height() / _ySize;
+    int squareSize = qMin(squareSizeX, squareSizeY);
+    int col = x * squareSize;
+    int row = y * squareSize;
+    c.x = col + squareSize / 2;
+    c.y = row + squareSize / 2;
     c.radius = qMin((_boardWidth / _xSize), (height() / _ySize)) / 2;
     _circles.push_back(c);
+    update();
+}
+
+void worker::BoardWidget::addSquares(int x, int y)
+{
+    square s;
+    int squareSizeX = _boardWidth / _xSize;
+    int squareSizeY = height() / _ySize;
+    int squareSize = qMin(squareSizeX, squareSizeY);
+
+    int col = x * squareSize;
+    int row = y * squareSize;
+
+    s.x = col;
+    s.y = row;
+    s.X = x;
+    s.Y = y;
+    s.size = squareSize;
+
+    _squares.push_back(s);
     update();
 }
 
 void worker::BoardWidget::drawCircles(QPaintEvent *event, QPainter &painter)
 {
     Q_UNUSED(event);
-    painter.setPen(Qt::red);
+    painter.setPen(Qt::green);
     painter.setBrush(Qt::NoBrush);
 
     for (std::size_t i = 0; i < _circles.size(); ) {
@@ -291,6 +367,32 @@ void worker::BoardWidget::drawCircles(QPaintEvent *event, QPainter &painter)
             continue;
         }
         painter.drawEllipse(QPoint(c.x, c.y), c.radius, c.radius);
+        ++i;
+    }
+}
+
+void worker::BoardWidget::eraseSquares(int x, int y)
+{
+    for (std::size_t i = 0; i < _squares.size(); ) {
+        auto &s = _squares[i];
+        if (s.X == x && s.Y == y) {
+            _squares.erase(_squares.begin() + i);
+            return;
+        }
+    }
+}
+
+void worker::BoardWidget::drawSquares(QPaintEvent *event, QPainter &painter)
+{
+    Q_UNUSED(event);
+    painter.setPen(Qt::red);
+    painter.setBrush(Qt::NoBrush);
+
+    for (std::size_t i = 0; i < _squares.size(); ) {
+        auto &s = _squares[i];
+        s.size *= 1.2;
+        QRect rect(s.x, s.y, s.size, s.size);
+        painter.drawRect(rect);
         ++i;
     }
 }

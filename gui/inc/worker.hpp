@@ -27,6 +27,14 @@ namespace worker {
         int radius;
     };
 
+    struct square {
+        int x;
+        int y;
+        int X;
+        int Y;
+        int size;
+    };
+
     class BoardWidget : public QWidget {
         Q_OBJECT
 
@@ -42,9 +50,12 @@ namespace worker {
         void addMessage(QString message);
         void addPlayer(std::shared_ptr<Game::Player> player);
         void printPlayer(std::shared_ptr<Game::Player> player, int x, int y, QPainter &painter);
+        void printDeadPlayer(std::shared_ptr<Game::Player> player, int x, int y, QPainter &painter);
         void addCircle(int x, int y);
         void drawCircles(QPaintEvent *event, QPainter &painter);
-        void printRes(QPainter &painter, Game::Tiles tile);
+        void addSquares(int x, int y);
+        void drawSquares(QPaintEvent *event, QPainter &painter);
+        void eraseSquares(int x, int y);
 
     protected:
         void paintEvent(QPaintEvent *event) override;
@@ -60,6 +71,7 @@ namespace worker {
         std::vector<QPushButton*> _clickTeamsList;
         std::vector<std::shared_ptr<Game::Player>> _players;
         std::vector<circle> _circles;
+        std::vector<square> _squares;
         QStringList _messages;
     };
 

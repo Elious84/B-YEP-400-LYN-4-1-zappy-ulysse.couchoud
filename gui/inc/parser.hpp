@@ -44,19 +44,19 @@ namespace Game {
             void addItem(const QString &itemType, int quantity)
             {
                 if (itemType == "food") {
-                    _food += quantity;
+                    _food = quantity;
                 } else if (itemType == "linemate") {
-                    _linemate += quantity;
+                    _linemate = quantity;
                 } else if (itemType == "deraumere") {
-                    _deraumere += quantity;
+                    _deraumere = quantity;
                 } else if (itemType == "sibur") {
-                    _sibur += quantity;
+                    _sibur = quantity;
                 } else if (itemType == "mendiane") {
-                    _mendiane += quantity;
+                    _mendiane = quantity;
                 } else if (itemType == "phiras") {
-                    _phiras += quantity;
+                    _phiras = quantity;
                 } else if (itemType == "thystame") {
-                    _thystame += quantity;
+                    _thystame = quantity;
                 }
             };
             void setAlive(bool isAlive) { _isAlive = isAlive; };
@@ -121,7 +121,7 @@ namespace Game {
             Tiles(int x = 0, int y = 0) :
                 _x(x), _y(y) {};
 
-            void setItems (int *items)
+            void setItems(int *items)
             {
                 _food = items[0];
                 _linemate = items[1];
