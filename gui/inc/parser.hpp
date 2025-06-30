@@ -108,15 +108,15 @@ namespace Game {
 
     class Tiles {
         private :
-            int _food;
-            int _linemate;
-            int _deraumere;
-            int _sibur;
-            int _mendiane;
-            int _phiras;
-            int _thystame;
-            int _x;
-            int _y;
+            int _food = 0;
+            int _linemate = 0;
+            int _deraumere = 0;
+            int _sibur = 0;
+            int _mendiane = 0;
+            int _phiras = 0;
+            int _thystame = 0;
+            int _x = 0;
+            int _y = 0;
         public:
             Tiles(int x = 0, int y = 0) :
                 _x(x), _y(y) {};
