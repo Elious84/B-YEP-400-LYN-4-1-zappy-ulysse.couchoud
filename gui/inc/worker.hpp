@@ -20,6 +20,13 @@
 class QPaintEvent;
 
 namespace worker {
+
+    struct circle {
+        int x;
+        int y;
+        int radius;
+    };
+
     class BoardWidget : public QWidget {
         Q_OBJECT
 
@@ -35,6 +42,8 @@ namespace worker {
         void addMessage(QString message);
         void addPlayer(std::shared_ptr<Game::Player> player);
         void printPlayer(std::shared_ptr<Game::Player> player, int x, int y, QPainter &painter);
+        void addCircle(int x, int y);
+        void drawCircles(QPaintEvent *event, QPainter &painter);
 
     protected:
         void paintEvent(QPaintEvent *event) override;
@@ -49,6 +58,7 @@ namespace worker {
         std::shared_ptr<Game::Team> _selectedTeam;
         std::vector<QPushButton*> _clickTeamsList;
         std::vector<std::shared_ptr<Game::Player>> _players;
+        std::vector<circle> _circles;
         QStringList _messages;
     };
 

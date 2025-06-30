@@ -233,6 +233,34 @@ void worker::BoardWidget::setTeams(std::vector<std::shared_ptr<Game::Team>> team
     update();
 }
 
+void worker::BoardWidget::addCircle(int x, int y)
+{
+    circle c;
+    c.x = x;
+    c.y = y;
+    c.radius = _squareSize / 2;
+    _circles.push_back(c);
+    update();
+}
+
+void worker::BoardWidget::drawCircles(QPaintEvent *event, QPainter &painter)
+{
+    Q_UNUSED(event);
+    painter.setPen(Qt::red);
+    painter.setBrush(Qt::NoBrush);
+
+    for (std::size_t i = 0; i < _circles.size(); ) {
+        auto &c = _circles[i];
+        c.radius *= 1.2;
+        if (c.radius > _squareSize * 5) {
+            _circles.erase(_circles.begin() + i);
+            continue;
+        }
+        painter.drawEllipse(QPoint(c.x, c.y), c.radius, c.radius);
+        ++i;
+    }
+}
+
 // worker::MainWidget::MainWidget(QWidget *parent, int boardW, int boardH, std::shared_ptr<Game::Map> map)
     // : QWidget(parent)
 // {
