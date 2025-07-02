@@ -1019,6 +1019,7 @@ pub async fn main_loop(stream: &mut TcpStream, mut game_state: GameState, args: 
             //Say that the incantation is done so IA are not stuck
             if game_state.level > 2 {
                 broadcast_level_done(stream, &mut game_state, action_id).await?;
+                //broadcast_level_done(stream, &mut game_state, action_id).await?;
             }
         } else if game_state.inventory.linemate < 3 && vision.tiles.iter().any(|tile| tile.contains("linemate")){
             get_resource(stream, &vision, "linemate", &mut game_state).await?;
