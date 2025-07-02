@@ -111,6 +111,7 @@ pub async fn find_broadcast_simple(message: &str, game_state: &mut GameState) ->
             }
         }
 
+
         if direction == 0 {
             println!("Ignoring broadcast from same tile");
             return Some((direction, false));
