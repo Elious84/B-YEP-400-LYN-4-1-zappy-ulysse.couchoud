@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** B-YEP-400-LYN-4-1-zappy-ulysse.couchoud
 ** File description:
-** my_server.h - Header corrigé
+** my_server.h
 */
 
 #ifndef MY_SERVER_H

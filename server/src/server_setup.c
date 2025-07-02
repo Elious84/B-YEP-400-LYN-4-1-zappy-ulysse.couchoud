@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** B-YEP-400-LYN-4-1-zappy-ulysse.couchoud
 ** File description:
-** server_setup - Version corrigée
+** server_setup
 */
 
 #include "../inc/my_server.h"
@@ -27,7 +27,6 @@ void init_world(server_t *server)
         }
     }
 
-    // CORRECTION: Spawn initial seulement
     spawn_initial_resources(server);
 }
 
@@ -41,7 +40,6 @@ void spawn_initial_resources(server_t *server)
     for (int resource = 0; resource < MAX_RESOURCES; resource++) {
         int quantity = (int)(map_size * RESOURCE_DENSITY[resource]);
 
-        // S'assurer qu'il y a au moins une ressource de chaque type
         if (quantity == 0)
             quantity = 1;
 
@@ -55,10 +53,8 @@ void spawn_initial_resources(server_t *server)
     }
 }
 
-// NOUVELLE FONCTION: Spawn périodique plus contrôlé
 void spawn_periodic_resources(server_t *server)
 {
-    // Ne spawn que si des joueurs sont connectés
     bool has_players = false;
     for (int i = 0; i < server->nb_clients; i++) {
         if (server->clients[i].is_authenticated && !server->clients[i].is_gui) {
@@ -68,14 +64,11 @@ void spawn_periodic_resources(server_t *server)
     }
 
     if (!has_players) {
-        return; // Pas de spawn si pas de joueurs
+        return;
     }
 
     int map_size = server->width * server->height;
-    
-    // Spawn beaucoup moins de ressources à chaque fois
     for (int resource = 0; resource < MAX_RESOURCES; resource++) {
-        // Calculer le nombre total actuel de cette ressource
         int current_total = 0;
         for (int y = 0; y < server->height; y++) {
             for (int x = 0; x < server->width; x++) {
@@ -83,16 +76,12 @@ void spawn_periodic_resources(server_t *server)
             }
         }
 
-        // Quantité cible selon la densité
         int target_quantity = (int)(map_size * RESOURCE_DENSITY[resource]);
         if (target_quantity == 0) target_quantity = 1;
-
-        // Ne spawn que si on est en dessous de 50% de la cible
         if (current_total < target_quantity / 2) {
-            // Spawn seulement quelques ressources à la fois
-            int to_spawn = (target_quantity - current_total) / 10; // 10% de la différence
+            int to_spawn = (target_quantity - current_total) / 10;
             if (to_spawn < 1) to_spawn = 1;
-            if (to_spawn > 5) to_spawn = 5; // Maximum 5 à la fois
+            if (to_spawn > 5) to_spawn = 5;
 
             for (int i = 0; i < to_spawn; i++) {
                 int x = rand() % server->width;
