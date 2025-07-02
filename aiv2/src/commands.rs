@@ -26,11 +26,12 @@ pub async fn wait_for_ok(stream: &mut TcpStream, game_state: &mut GameState) -> 
     reader.read_line(&mut response).await?;
     
     if response.trim() != "ok" {
-        if response.trim() == "Elevation underway" {
-            game_state.following_broadcast.action = false;
-            game_state.following_broadcast.action_id = 0;
-            return Ok(());
-        }
+        // if response.trim() == "Elevation underway" {
+        //     game_state.following_broadcast.action = false;
+        //     game_state.following_broadcast.action_id = 0;
+        //     game_state.level += 1;
+        //     return Ok(());
+        // }
         if !broadcast::find_broadcast(reader.get_mut(), response.trim(), game_state).await {
             println!("Warning: Expected 'ok' or valid broadcast but got: {}", response.trim());
         }
